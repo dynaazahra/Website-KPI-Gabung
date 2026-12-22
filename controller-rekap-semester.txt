@@ -1,0 +1,591 @@
+
+========== VerifikasiUnitController.php ==========
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Unit;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use App\Models\Criterion;
+use App\Models\CriterionSubmission;
+use App\Models\KpiSubArea;
+use App\Models\KpiAssessmentCriterionUnit;
+use Illuminate\Http\Request;
+
+class VerifikasiUnitController extends Controller
+{
+    /**
+     * Menampilkan halaman verifikasi Admin.
+     */
+    public function index(Request $request)
+    {
+        // Mengambil seluruh unit aktif.
+        $units = Unit::where('aktif', true)
+            ->orderBy('nama_unit')
+            ->get();
+
+        // Mengambil unit berdasarkan parameter URL.
+        $unit = Unit::where('aktif', true)
+            ->find($request->integer('unit_id'))
+            ?? $units->first();
+
+        // Mengambil seluruh sub-area ML aktif.
+        $subAreas = SubArea::where('aktif', true)
+            ->orderBy('urutan')
+            ->get();
+
+        // Mengambil sub-area ML berdasarkan parameter URL.
+        $subArea = SubArea::where('aktif', true)
+            ->find($request->integer('sub_area_id'))
+            ?? $subAreas->first();
+
+        // Mengambil seluruh level ML.
+        $levels = MaturityLevel::orderBy('level')->get();
+
+        // Menentukan level yang dipilih.
+        $selectedLevel = (int) $request->input(
+            'level',
+            $levels->first()?->level ?? 1
+        );
+
+        // Memastikan level tersedia.
+        if (!$levels->contains('level', $selectedLevel)) {
+            $selectedLevel = (int) ($levels->first()?->level ?? 1);
+        }
+
+        $level = $levels->firstWhere('level', $selectedLevel);
+
+        // Menyiapkan data tab Level 1-5 dan Score ML Sub Area.
+        $levelTabs = collect();
+        $scoreMlSubArea = 0;
+
+        if ($unit && $subArea) {
+            // Mengambil seluruh kriteria pada sub-area ML yang dipilih.
+            $allCriteria = Criterion::with('maturityLevel')
+                ->where('sub_area_id', $subArea->id)
+                ->get();
+
+            // Mengambil bukti yang sudah diunggah oleh unit.
+            $allSubmissions = CriterionSubmission::where('unit_id', $unit->id)
+                ->whereIn('criterion_id', $allCriteria->pluck('id'))
+                ->whereNotNull('file_bukti')
+                ->where('file_bukti', '!=', '')
+                ->get()
+                ->keyBy('criterion_id');
+
+            // Digunakan khusus untuk menghitung Score ML Sub Area.
+            $previousComplete = true;
+
+            foreach ($levels as $levelTab) {
+                $levelNumber = (int) $levelTab->level;
+
+                // Mengambil kriteria pada level ini.
+                $criteriaLevel = $allCriteria->filter(function ($item) use ($levelNumber) {
+                    return (int) $item->maturityLevel?->level === $levelNumber;
+                });
+
+                $total = $criteriaLevel->count();
+
+                // Menghitung jumlah dokumen yang sudah diunggah.
+                $uploaded = $criteriaLevel->filter(function ($item) use ($allSubmissions) {
+                    return $allSubmissions->has($item->id);
+                })->count();
+
+                // Level selesai jika seluruh dokumen sudah diunggah.
+                $complete = $total > 0 && $uploaded === $total;
+
+                // Nilai progres level.
+                $value = $total > 0
+                    ? ($levelNumber - 1) + ($uploaded / $total)
+                    : 0;
+
+                // Admin tetap dapat membuka seluruh level.
+                $canAccess = true;
+
+                $levelTabs->push([
+                    'level' => $levelNumber,
+                    'can_access' => $canAccess,
+                    'value' => $value,
+                    'complete' => $complete,
+                    'uploaded' => $uploaded,
+                    'total' => $total,
+                ]);
+
+                // Score ML mengikuti level terakhir yang dapat dicapai Unit.
+                if ($previousComplete) {
+                    $scoreMlSubArea = $value;
+                }
+
+                // Level selanjutnya baru dihitung jika level ini lengkap.
+                $previousComplete = $complete;
+            }
+        }
+
+        // Mengambil kriteria ML sesuai sub-area dan level.
+        $kriteria = collect();
+        $submissions = collect();
+
+        if ($unit && $subArea) {
+            $kriteria = Criterion::with('maturityLevel')
+                ->where('sub_area_id', $subArea->id)
+                ->whereHas('maturityLevel', function ($query) use ($selectedLevel) {
+                    $query->where('level', $selectedLevel);
+                })
+                ->orderBy('urutan')
+                ->get();
+
+            // Mengambil bukti milik unit dan kriteria yang ditampilkan.
+            $submissions = CriterionSubmission::where('unit_id', $unit->id)
+                ->whereIn('criterion_id', $kriteria->pluck('id'))
+                ->get()
+                ->keyBy('criterion_id');
+        }
+
+        // =====================================================
+        // DATA VERIFIKASI KPI
+        // =====================================================
+
+        // Mengambil seluruh Sub Area KPI.
+        $kpiSubAreas = KpiSubArea::orderBy('urutan')->get();
+
+        // Mengambil kriteria KPI beserta lampiran unit terpilih.
+        $kpiCriteria = KpiAssessmentCriterionUnit::with([
+            'attachments' => function ($query) use ($unit) {
+                if ($unit) {
+                    $query->where('unit_id', $unit->id);
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            }
+        ])
+            ->orderBy('urutan')
+            ->get()
+            ->groupBy('kpi_sub_area_id');
+
+        // Menyesuaikan relasi lampiran dengan pemanggilan Blade:
+        // $criterion->lampiran
+        $kpiCriteria->each(function ($criteria) {
+            $criteria->each(function ($criterion) {
+                $criterion->setRelation(
+                    'lampiran',
+                    $criterion->attachments->first()
+                );
+            });
+        });
+
+        // =====================================================
+        // RINGKASAN VERIFIKASI ML
+        // =====================================================
+
+        $totalKriteria = $kriteria->count();
+
+        $totalSesuai = $kriteria->filter(function ($item) use ($submissions) {
+            return $submissions->get($item->id)?->status_verifikasi === 'sesuai';
+        })->count();
+
+        $totalTidakSesuai = $kriteria->filter(function ($item) use ($submissions) {
+            return $submissions->get($item->id)?->status_verifikasi === 'tidak_sesuai';
+        })->count();
+
+        $totalMenunggu = $kriteria->filter(function ($item) use ($submissions) {
+            $submission = $submissions->get($item->id);
+
+            return $submission
+                && $submission->file_bukti
+                && $submission->status_verifikasi === 'menunggu';
+        })->count();
+
+        $persentaseSesuai = $totalKriteria > 0
+            ? round(($totalSesuai / $totalKriteria) * 100, 2)
+            : 0;
+
+        // Mengirim seluruh data ke halaman Admin.
+        return view('Admin.verifkasiUnit', compact(
+            'units',
+            'unit',
+            'subAreas',
+            'subArea',
+            'levels',
+            'selectedLevel',
+            'level',
+            'levelTabs',
+            'scoreMlSubArea',
+            'kriteria',
+            'submissions',
+            'totalKriteria',
+            'totalSesuai',
+            'totalTidakSesuai',
+            'totalMenunggu',
+            'persentaseSesuai',
+            'kpiSubAreas',
+            'kpiCriteria'
+        ));
+    }
+
+    /**
+     * Membuka halaman verifikasi untuk unit tertentu.
+     */
+    public function show(Unit $unit)
+    {
+        abort_unless($unit->aktif, 404);
+
+        return redirect()->route('verifkasiUnit', [
+            'unit_id' => $unit->id,
+        ]);
+    }
+
+    /**
+     * Menyimpan status verifikasi ML.
+     */
+    public function updateStatus(Request $request, Criterion $criterion)
+    {
+        $validated = $request->validate([
+            'unit_id' => ['required', 'integer', 'exists:units,id'],
+            'status' => ['required', 'in:sesuai,tidak_sesuai'],
+        ]);
+
+        $unit = Unit::where('aktif', true)
+            ->findOrFail($validated['unit_id']);
+
+        // Mengambil bukti dari tabel criterion_submissions.
+        $submission = CriterionSubmission::where('unit_id', $unit->id)
+            ->where('criterion_id', $criterion->id)
+            ->whereNotNull('file_bukti')
+            ->where('file_bukti', '!=', '')
+            ->first();
+
+        if (!$submission) {
+            return response()->json([
+                'message' => 'Kriteria belum memiliki bukti yang dapat diverifikasi.',
+            ], 422);
+        }
+
+        $submission->update([
+            'status_verifikasi' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'message' => 'Status verifikasi berhasil disimpan.',
+            'status' => $submission->status_verifikasi,
+        ]);
+    }
+
+    /**
+     * Menyimpan catatan Admin ML.
+     */
+    public function updateCatatan(Request $request, Criterion $criterion)
+    {
+        $validated = $request->validate([
+            'unit_id' => ['required', 'integer', 'exists:units,id'],
+            'catatan' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $unit = Unit::where('aktif', true)
+            ->findOrFail($validated['unit_id']);
+
+        // Mengambil bukti dari tabel criterion_submissions.
+        $submission = CriterionSubmission::where('unit_id', $unit->id)
+            ->where('criterion_id', $criterion->id)
+            ->whereNotNull('file_bukti')
+            ->where('file_bukti', '!=', '')
+            ->first();
+
+        if (!$submission) {
+            return response()->json([
+                'message' => 'Kriteria belum memiliki bukti. Catatan belum dapat disimpan.',
+            ], 422);
+        }
+
+        $submission->update([
+            'catatan_admin' => $validated['catatan'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Catatan berhasil disimpan.',
+            'catatan' => $submission->catatan_admin,
+        ]);
+    }
+}
+
+
+========== VerifikasiKpiController.php ==========
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\KpiAttachment;
+use App\Models\Unit;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
+
+class VerifikasiKpiController extends Controller
+{
+    /**
+     * Mengarahkan Admin ke halaman verifikasi gabungan ML dan KPI.
+     */
+    public function show($unitId)
+    {
+        $unit = Unit::where('aktif', true)->findOrFail($unitId);
+
+        return redirect()->route('verifikasiMLUnit', [
+            'unit_id' => $unit->id,
+        ]);
+    }
+
+    /**
+     * Memperbarui status verifikasi dokumen KPI.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status_verifikasi' => [
+                'required',
+                'in:sesuai,tidak_sesuai',
+            ],
+        ]);
+
+        // Mengambil lampiran KPI berdasarkan ID lampiran.
+        $lampiran = KpiAttachment::whereHas('unit', function ($query) {
+            $query->where('aktif', true);
+        })->findOrFail($id);
+
+        // Dokumen harus tersedia sebelum diverifikasi.
+        if (empty($lampiran->file_path)) {
+            return back()->with(
+                'error',
+                'Dokumen bukti KPI belum tersedia.'
+            );
+        }
+
+        // Memperbarui status verifikasi.
+        $lampiran->update([
+            'status_verifikasi' => $validated['status_verifikasi'],
+        ]);
+
+        return back()->with(
+            'success',
+            'Status verifikasi dokumen KPI berhasil diperbarui.'
+        );
+    }
+
+    /**
+     * Menyimpan atau memperbarui catatan Admin KPI.
+     */
+    public function updateCatatan(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'catatan_admin' => [
+                'nullable',
+                'string',
+                'max:5000',
+            ],
+        ]);
+
+        // Mengambil lampiran KPI berdasarkan ID lampiran.
+        $lampiran = KpiAttachment::whereHas('unit', function ($query) {
+            $query->where('aktif', true);
+        })->findOrFail($id);
+
+        // Catatan hanya dapat disimpan jika dokumen tersedia.
+        if (empty($lampiran->file_path)) {
+            return back()->with(
+                'error',
+                'Dokumen bukti KPI belum tersedia. Catatan belum dapat disimpan.'
+            );
+        }
+
+        // Menyimpan catatan Admin.
+        $lampiran->update([
+            'catatan_admin' => $validated['catatan_admin'] ?? null,
+        ]);
+
+        return back()->with(
+            'success',
+            'Catatan Admin KPI berhasil disimpan.'
+        );
+    }
+
+    public function download($id)
+{
+    $lampiran = KpiAttachment::whereHas('unit', function ($query) {
+        $query->where('aktif', true);
+    })->findOrFail($id);
+
+    if (
+        empty($lampiran->file_path) ||
+        !Storage::disk('public')->exists($lampiran->file_path)
+    ) {
+        return back()->with('error', 'File dokumen KPI tidak ditemukan.');
+    }
+
+    return Storage::disk('public')->download($lampiran->file_path);
+}
+}
+
+
+========== DashboardAdminNewController.php ==========
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Unit;
+use App\Models\SubArea;
+use App\Models\Criterion;
+use App\Models\MaturityLevel;
+use App\Models\CriterionSubmission;
+use Illuminate\Support\Collection;
+
+class DashboardAdminNewController extends Controller
+{
+    public function index()
+    {
+        $units = Unit::orderBy('nama_unit')->get();
+        $activeUnits = $units->where('aktif', true)->values();
+        // 10 sub-area merupakan master penilaian yang SAMA untuk seluruh unit.
+        // Karena itu query sengaja tidak difilter dengan sub_areas.unit_id.
+        $subAreas = SubArea::where('aktif', true)->orderBy('urutan')->get();
+        $levels = MaturityLevel::orderBy('level')->get();
+
+        $criteriaBySubArea = Criterion::with('maturityLevel')
+            ->whereIn('sub_area_id', $subAreas->pluck('id'))
+            ->orderBy('urutan')
+            ->get()
+            ->groupBy('sub_area_id');
+
+        // Bukti tetap dipisahkan berdasarkan unit_id pada tabel criterion_submissions.
+        $submissionsByUnit = CriterionSubmission::whereIn('unit_id', $activeUnits->pluck('id'))
+            ->whereNotNull('file_bukti')
+            ->where('file_bukti', '!=', '')
+            ->get()
+            ->groupBy('unit_id')
+            ->map(fn ($items) => $items->keyBy('criterion_id'));
+
+        $unitScores = [];
+        $subAreaScores = [];
+
+        foreach ($activeUnits as $unit) {
+            $unitSubmissions = $submissionsByUnit->get($unit->id, collect());
+            $scores = [];
+
+            foreach ($subAreas as $subArea) {
+                $criteria = $criteriaBySubArea->get($subArea->id, collect());
+                $score = $this->calculateSubAreaScore($criteria, $levels, $unitSubmissions);
+                $scores[] = $score;
+
+                $subAreaScores[$subArea->id][$unit->id] = $score;
+            }
+
+            $validScores = collect($scores)->filter(fn ($score) => $score !== null);
+           $unitScores[$unit->id] = $validScores->isNotEmpty()
+    ? $validScores->avg()
+    : null;
+        }
+
+        $averageMl = collect($unitScores)->filter(fn ($score) => $score !== null);
+$averageMl = $averageMl->isNotEmpty()
+    ? $averageMl->avg()
+    : null;
+
+        $uploadedByUnit = CriterionSubmission::whereIn('unit_id', $activeUnits->pluck('id'))
+            ->whereNotNull('file_bukti')
+            ->where('file_bukti', '!=', '')
+            ->get()
+            ->groupBy('unit_id');
+
+        $verifiedUnitCount = 0;
+        foreach ($activeUnits as $unit) {
+            $uploaded = $uploadedByUnit->get($unit->id, collect());
+            if ($uploaded->isNotEmpty() && $uploaded->every(fn ($item) => $item->status_verifikasi !== 'menunggu')) {
+                $verifiedUnitCount++;
+            }
+        }
+
+        $selectedUnitId = request('unit_id');
+        $selectedUnit = $activeUnits->firstWhere('id', (int) $selectedUnitId) ?? $activeUnits->first();
+
+        $selectedUnitSubAreaScores = [];
+        if ($selectedUnit) {
+            foreach ($subAreas as $subArea) {
+                $selectedUnitSubAreaScores[] = [
+                    'label' => $subArea->nama_sub_area,
+                    'score' => $subAreaScores[$subArea->id][$selectedUnit->id] ?? null,
+                ];
+            }
+        }
+
+        $recentSubmissions = CriterionSubmission::with(['unit', 'criterion'])
+            ->whereIn('unit_id', $activeUnits->pluck('id'))
+            ->whereNotNull('file_bukti')
+            ->where('file_bukti', '!=', '')
+            ->latest('updated_at')
+            ->take(6)
+            ->get();
+
+        $unitChart = $activeUnits->map(fn ($unit) => [
+            'id' => $unit->id,
+            'name' => $unit->nama_unit,
+            'score' => $unitScores[$unit->id] ?? null,
+        ])->values();
+
+        // Data KPI dan snapshot periode multiyears belum tersedia pada model/tabel proyek saat ini.
+        // Nilai tersebut sengaja tidak dibuat-buat dan ditampilkan sebagai belum tersedia.
+        return view('Admin.dashboardAdminNew', compact(
+            'units',
+            'activeUnits',
+            'subAreas',
+            'averageMl',
+            'verifiedUnitCount',
+            'selectedUnit',
+            'selectedUnitSubAreaScores',
+            'recentSubmissions',
+            'unitChart'
+        ));
+    }
+
+
+private function calculateSubAreaScore(
+    Collection $criteria,
+    Collection $levels,
+    Collection $unitSubmissions
+): ?float {
+    $score = null;
+
+    foreach ($levels as $level) {
+        $levelNumber = (int) $level->level;
+
+        $levelCriteria = $criteria->filter(
+            fn ($criterion) =>
+                $criterion->maturityLevel &&
+                (int) $criterion->maturityLevel->level === $levelNumber
+        );
+
+        if ($levelCriteria->isEmpty()) {
+            break;
+        }
+
+        $total = $levelCriteria->count();
+
+        $approved = $levelCriteria->filter(
+            function ($criterion) use ($unitSubmissions) {
+                $submission = $unitSubmissions->get($criterion->id);
+
+                return $submission !== null
+                    && !empty($submission->file_bukti)
+                    && $submission->status_verifikasi === 'sesuai';
+            }
+        )->count();
+
+        // Nilai level = (level sebelumnya) + (kriteria sesuai / total kriteria)
+        $score = ($levelNumber - 1) + ($approved / $total);
+
+        // Level berikutnya hanya dihitung jika seluruh kriteria level ini sesuai.
+        if ($approved < $total) {
+            break;
+        }
+    }
+
+    return $score;
+}
+
+}

@@ -1,0 +1,4762 @@
+========================================
+FILE: APBLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class APBLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area APB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'APB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Terdapat daftar material/barang di gudang',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Mempersiapkan fasilitas dan peralatan gudang untuk melakukan fungsi penyimpanan sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 1 telah  terlaksana ≥60%',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pengamanan, Keselamatan dan Kenyamanan gudang sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 2 telah terlaksana ≥60%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Perawatan dan Penanganan Barang/Material sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 5 telah  terlaksana ≥60%',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pelaksanaan proses pengelolaan penyimpanan material',
+                'deskripsi' => '- Checklist Implementasi No 4 telah terlaksana ≥60%',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria APB Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: APBLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class APBLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area APB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'APB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Mempersiapkan fasilitas dan peralatan gudang untuk melakukan fungsi penyimpanan sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 1 telah  terlaksana ≥70%',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Pengamanan, Keselamatan dan Kenyamanan gudang sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 2 telah terlaksana ≥70%',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Perawatan dan Penanganan Barang/Material sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 5 telah  terlaksana ≥70%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pelaksanaan proses pengelolaan penyimpanan material',
+                'deskripsi' => '- Checklist Implementasi No 4 telah terlaksana ≥70%',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Penanganan Barang/Material Bekas Pakai sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => '- Checklist Implementasi No 7 telah terlaksana ≥70%',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria APB Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: APBLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class APBLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area APB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'APB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Fungsi Pengelolaan dan penyimpanan barang sudah sesuai tata laksana pergudangan ≥80%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Fungsi perawatan sudah berjalan sesuai rencana',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Dilakukan pengecekan kondisi material gudang',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Dilakukan pencatatan kondisi material gudang dan dilaporkan ke kantor pusat',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Melakukan monitoring terhadap material deadstock, obsolete, bekas pakai, dan material mendekati masa expired',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria APB Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: APBLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class APBLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area APB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'APB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Fungsi Pengelolaan dan penyimpanan barang sudah sesuai tata laksana pergudangan ≥90%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Dilakukan pencatatan kondisi material gudang dalam SIT ≤90%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan evaluasi monitoring terhadap material deadstock, obsolete, bekas pakai, dan material mendekati masa expired',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pengelolaan material gudang dilakukan secara sistematis dan terprogram, sesuai dengan hasil evaluasi kondisi material',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Improvement terhadap fasilitas gudang',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria APB Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: APBLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class APBLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area APB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'APB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Fungsi Pengelolaan dan penyimpanan barang sudah sesuai tata laksana pergudangan 100%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Dilakukan pencatatan kondisi material gudang dalam SIT 100% ',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan tindak lanjut terhadap evaluasi monitoring material deadstock, obsolete, bekas pakai, dan material mendekati masa expired',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Tidak terdapat material rusak atau selisih jumlah dalam SIT akibat kesalahan penyimpanan',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Ada inovasi terhadap fasilitas gudang',
+                'deskripsi' => '*Dapat berupa program yang bertujuan mempercepat pelayanan, meningkatkan perawatan terhadap barang yang disimpan, dan kelengkapan pencatatan material gudang.',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria APB Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: CatalogueLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class CatalogueLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // 1. Cari sub-area Catalogue milik Banjarsari
+        $subArea = SubArea::where('nama_sub_area', 'Catalogue')
+            ->whereHas('unit', function ($query) {
+                $query->where('nama_unit', 'Banjarsari');
+            })
+            ->firstOrFail();
+
+        // 2. Cari Level 1
+        $level = MaturityLevel::where('level', 1)
+            ->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Data katalog terdokumentasi dalam SIT',
+                'deskripsi' =>
+                    '*Katalog dibuat tanpa pengecekan database dahulu, deskripsi tidak lengkap, penulisan deskripsi tidak menggunakan huruf kapital, penulisan klasifikasi tidak mengikuti basis Auslang dan NATO.',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Data Katalog minimal terdiri dari Klasifikasi dan dua deskripsi/Attribute',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Standar penulisan spesifikasi belum lengkap. Standar Penulisan Spesifikasi  ≤ 80% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Katalog menjadi acuan untuk pemenuhan  terhadap kebutuhan material ≤ 80% dari total pengadaan material pembangkit.',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Masih ada duplikasi dalam data katalog. Duplikasi ≤ 20% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        // 4. Simpan atau perbarui kriteria
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            '5 kriteria Catalogue Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: CatalogueLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class CatalogueLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari Catalogue milik unit Banjarsari
+        $subArea = SubArea::where('nama_sub_area', 'Catalogue')
+            ->whereHas('unit', function ($query) {
+                $query->where('nama_unit', 'Banjarsari');
+            })
+            ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where('level', 2)
+            ->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Data Katalog minimal terdiri dari Klasifikasi, dua deskripsi/Attribute dan additional information',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Standar penulisan spesifikasi belum lengkap. Standar Penulisan Spesifikasi  ≤ 90% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Katalog menjadi acuan untuk pemenuhan  terhadap kebutuhan dengan membandingkan jumlah barang stock dengan barang non stock. Pemenuhan terhadap kebutuhan ≤ 90%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Masih ada duplikasi dalam data katalog. Duplikasi ≤ 10% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pengelolaan Katalog sudah dilakukan untuk proses perbaikan data spesifikasi katalog ≤ 50% dari total katalog',
+                'deskripsi' =>
+                    '*Dapat berupa  pelaksanaan pengurangan duplikasi, melengkapi deskripsi katalog, perbaikan klasifikasi data katalog.',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            '5 kriteria Catalogue Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: CatalogueLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class CatalogueLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari Catalogue milik unit Banjarsari
+        $subArea = SubArea::where('nama_sub_area', 'Catalogue')
+            ->whereHas('unit', function ($query) {
+                $query->where('nama_unit', 'Banjarsari');
+            })
+            ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where('level', 3)
+            ->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Standar penulisan spesifikasi belum lengkap. Standar Penulisan Spesifikasi  <100% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Database katalog dapat digunakan untuk pemenuhan  terhadap kebutuhan . Pemenuhan terhadap kebutuhan <100%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Masih ada duplikasi dalam data katalog. Duplikasi ≤ 5% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pengelolaan Katalog sudah dilakukan untuk proses perbaikan data spesifikasi katalog ≤ 70% dari total katalog, pengelolaan untuk perbaikan berkesinambungan dari data katalog',
+                'deskripsi' =>
+                    '*Dapat berupa  pelaksanaan pengurangan duplikasi, melengkapi deskripsi katalog, perbaikan klasifikasi data katalog.',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Penyusunan Pedoman Standarisasi penulisan katalog minimal 5 jenis klasifikasi material',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            '5 kriteria Catalogue Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: CatalogueLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class CatalogueLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari Catalogue milik unit Banjarsari
+        $subArea = SubArea::where('nama_sub_area', 'Catalogue')
+            ->whereHas('unit', function ($query) {
+                $query->where('nama_unit', 'Banjarsari');
+            })
+            ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where('level', 4)
+            ->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Standar penulisan spesifikasi sudah lengkap 100% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Database katalog 100% dapat digunakan untuk pemenuhan  terhadap kebutuhan',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Masih ada duplikasi dalam data katalog. Duplikasi ≤ 3% dari total katalog',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pengelolaan Katalog sudah dilakukan untuk proses perbaikan data spesifikasi katalog ≤ 90% dari total katalog, pengelolaan untuk perbaikan berkesinambungan dari data katalog',
+                'deskripsi' =>
+                    '*Dapat berupa  pelaksanaan pengurangan duplikasi, melengkapi deskripsi katalog, perbaikan klasifikasi data katalog.',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Penyusunan Pedoman Standarisasi penulisan katalog minimal 10 jenis klasifikasi material',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            '5 kriteria Catalogue Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: CatalogueLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class CatalogueLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari Catalogue milik unit Banjarsari
+        $subArea = SubArea::where('nama_sub_area', 'Catalogue')
+            ->whereHas('unit', function ($query) {
+                $query->where('nama_unit', 'Banjarsari');
+            })
+            ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where('level', 5)
+            ->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Tidak ada duplikasi dalam database katalog',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Penyusunan Pedoman Standarisasi penulisan katalog minimal 20 jenis klasifikasi material',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pengelolaan Katalog sudah 100% dan dilakukan evaluasi hasil pengelolaan katalog terhadap rencana perbaikan pada priode berjalan',
+                'deskripsi' => '*Data yang dapat menjadi acuan antara lain terkait dengan kelengkapan detail spesifikasi, duplikasi katalog, dan ratio PO Stock untuk material pembangkit.',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Improvement dalam penyempurnaan katalog (baru/lama) yang didukung dengan referensi best practice',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Database dan Standar penulisan spesifikasi katalog menjadi benchmarking/acuan terhadap penulisan katalog',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            '5 kriteria Catalogue Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: DatabaseSeeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->call([
+            MaturityLevelSeeder::class,
+            SubAreaSeeder::class,
+            UnitSeeder::class,
+        ]);
+    }
+}
+
+========================================
+FILE: ISKLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class ISKLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area ISK milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'ISK'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Rekomendasi item barang/material kontrak payung sesuai inventory policy',
+                'deskripsi' => '- Rekap Usulan Kontrak Payung',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Kontrak payung sesuai inventory policy sudah dibuat dan diimplementasikan sesuai rekomendasi ≥25%',
+                'deskripsi' => '- Rekap hasil Kontrak Payung',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Monitoring Kontrak Payung secara manual melalui MS. Office',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Kontrak payung yang telah dibuat diimplementasikan dengan melakukan delivery order',
+                'deskripsi' => '- Efektifitas Implementasi Kontrak Payung ≥25% (Perhitungan berdasarkan kombinasi Quantity dan Item)',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Monitoring Delivery Order Kontrak Payung secara manual melalui MS. Office',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria ISK Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: ISKLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class ISKLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area ISK milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'ISK'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Kontrak payung sesuai inventory policy sudah dibuat dan diimplementasikan sesuai rekomendasi ≥50%',
+                'deskripsi' => '- Rekapan hasil Kontrak Payung',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi atas monitoring jangka waktu berakhirnya kontrak payung',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Kontrak payung yang telah dibuat diimplementasikan dengan melakukan delivery order (Perhitungan berdasarkan kombinasi Quantity dan Item)',
+                'deskripsi' => '- Efektifitas Implementasi Kontrak Payung ≥50%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring Delivery Order terkait ketepatan waktu pengiriman barang',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Delivery Order telah dilakukan secara computerized melalui MS. Office',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria ISK Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: ISKLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class ISKLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area ISK milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'ISK'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Kontrak payung sesuai inventory policy sudah dibuat dan diimplementasikan sesuai rekomendasi ≥70%',
+                'deskripsi' => '- Rekapan hasil Kontrak Payung',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi rutin setiap bulan atas monitoring jangka waktu berakhirnya kontrak payung',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Kontrak payung yang telah dibuat diimplementasikan dengan melakukan delivery order',
+                'deskripsi' => '- Efektifitas Implementasi Kontrak Payung ≥70%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring dan Evaluasi Delivery Order terkait ketepatan waktu pengiriman barang',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Delivery Order terdokumentasi dalam SIT',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria ISK Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: ISKLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class ISKLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area ISK milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'ISK'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Kontrak payung sesuai inventory policy sudah dibuat dan diimplementasikan sesuai rekomendasi ≥80%',
+                'deskripsi' => '- Rekapan hasil Kontrak Payung',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dan tindak lanjut atas monitoring jangka waktu berakhirnya kontrak payung untuk meningkatkan efektifitas kontrak payung (tindak lanjut ≤80%)',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Kontrak payung yang telah dibuat diimplementasikan dengan melakukan delivery order',
+                'deskripsi' => '- Efektifitas Implementasi Kontrak Payung ≥80% ',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring, Evaluasi dan tindak lanjut terhadap Delivery Order terkait ketepatan waktu pengiriman barang dan terselesaikan ≤75%',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Delivery Order terdokumentasi tepat waktu dalam SIT sesuai timeline prosed delivery order',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria ISK Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: ISKLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class ISKLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area ISK milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'ISK'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Kontrak payung sesuai inventory policy sudah dibuat dan diimplementasikan sesuai rekomendasi 100%',
+                'deskripsi' => '- Rekapan hasil Kontrak Payung',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Kontrak payung yang telah dibuat diimplementasikan dengan melakukan delivery order',
+                'deskripsi' => '- Efektifitas Implementasi Kontrak Payung 100%',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dan tindak lanjut atas monitoring jangka waktu berakhirnya kontrak payung untuk meningkatkan efektifitas kontrak payung (tindak lanjut 100%)',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring, Evaluasi dan tindak lanjut terhadap Delivery Order terkait ketepatan waktu pengiriman barang dan terselesaikan 100%',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Proses pengelolaan dan implementasi kontrak payung menjadi acuan/benchmark',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria ISK Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MaturityLevelSeeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MaturityLevelSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $levels = [
+            1 => 'Fire Fighting (Melakukan tindakan setelah ada kejadian)',
+            2 => 'Stabilizing (Bertindak sebatas merespons kejadian)',
+            3 => 'Preventing (Ada usaha untuk melakukan pencegahan)',
+            4 => 'Optimizing (Adanya usaha optimasi sumberdaya & improvement)',
+            5 => 'Excellence (Mencapai keunggulan optimasi sumberdaya & continuous improvement)',
+        ];
+
+        foreach ($levels as $level => $nama) {
+            MaturityLevel::updateOrCreate(
+                ['level' => $level],
+                ['nama_level' => $nama]
+            );
+        }
+    }
+}
+
+========================================
+FILE: MKPLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MKPLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MKP milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MKP'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pengelolaan database penyedia telah dilakukan melalui salah satu SIT atau aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Penilaian Kinerja Penyedia secara manual atau melalui aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Monitoring hasil penilaian kinerja penyedia barang/jasa',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Survey Kepuasan Penyedia dilakukan secara manual atau melalui aplikasi VMS (Vendor Management System)',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 1 kali dalam 1 tahun',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pelaksanaan Supplier Gathering terpusat setiap tahun',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MKP Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MKPLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MKPLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MKP milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MKP'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pengelolaan database penyedia telah dilakukan melalui SIT dan aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Penilaian Kinerja Penyedia melalui SIT dan aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Evaluasi hasil penilaian kinerja penyedia barang/jasa',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Survey Kepuasan Penyedia dilakukan secara manual dan melalui aplikasi VMS (Vendor Management System)',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 2 kali dalam 1 tahun',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Evaluasi hasil pengukuran kepuasan penyedia dan belum ada tindak lanjut',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 1 kali dalam 1 tahun',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MKP Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MKPLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MKPLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MKP milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MKP'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pengelolaan database penyedia telah dilakukan melalui aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Penilaian Kinerja Penyedia melalui aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pelaksanaan pembinaan terhadap penyedia yang mempunyai reputasi/penilaian kurang baik, agar minimal nilai raport penyedia pada periode berikutnya adalah Cukup',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Survey Kepuasan Penyedia dilakukan melalui aplikasi VMS (Vendor Management System)',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 2 kali dalam 1 tahun',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Evaluasi dan tindak lanjut hasil pengukuran kepuasan penyedia',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 2 kali dalam 1 tahun
+*Tindak lanjut hasil pengukuran kepuasan penyedia ≤50% ',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MKP Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MKPLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MKPLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MKP milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MKP'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Terdapat Kualifikasi kompetensi penyedia dalam aplikasi VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Evaluasi hasil penilaian kinerja penyedia telah dilakukan melalui VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Monitoring tindak lanjut atas pembinaan yang dilakukan terhadap penyedia yang mempunyai reputasi/penilaian kurang baik dan penyedia yang telah diberikan surat peringatan',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring terhadap penyedia dengan status blacklist oleh PT PLN Nusantara Power Grup sudah dilakukan dan telah disosialisasikan kepada user',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 2 kali dalam 1 tahun',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Evaluasi dan tindak lanjut hasil pengukuran kepuasan penyedia',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 2 kali dalam 1 tahun
+*Tindak lanjut hasil pengukuran kepuasan penyedia ≤75%',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MKP Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MKPLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MKPLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MKP milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MKP'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Penerapan Kualifikasi kompetensi penyedia dalam aplikasi VMS (Vendor Management System) terhadap usulan proses pengadaan',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Raport Hasil penilaian kinerja telah disampaikan kepada penyedia dan terdokumentasi dalam VMS (Vendor Management System)',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Evaluasi dan tindak lanjut hasil pengukuran kepuasan penyedia',
+                'deskripsi' => '*Pengukuran kepuasan penyedia dilakukan 2 kali dalam 1 tahun
+*Tindak lanjut hasil pengukuran kepuasan penyedia ≤100%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring terhadap penyedia dengan status blacklist oleh PT PLN Nusantara Power Grup sudah dilakukan melalui VMS (Vendor Management System) dan telah disosialisasikan kepada user',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Proses pengelolaan penyedia menjadi acuan/becnhmark',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MKP Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPBJLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPBJLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPBJ milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPBJ'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Setiap Usulan permintaan pengadaan barang/jasa sudah dibuatkan Usulan Pengadaan Melalui SIT ≤ 60%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Masih ada Usulan Permintaan Pengadaan yang dikembalikan kepada user ≤ 15% karena Dokumen Pendukung (TOR, RAB) kurang lengkap',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Masih ada Usulan Pengadaan yang dikembalikan kepada inventory/perencana pengadaan ≤ 15% karena Dokumen Pendukung Usulan pengadaan kurang lengkap',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring Usulan pengadaan sudah dilaksanakan dan terdokumentasi',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan masuk ke fungsi pelaksana pengadaan sesuai dengan timeline pengadaan ≤ 50% dari total usulan pengadaan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPBJ Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPBJLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPBJLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPBJ milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPBJ'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Setiap Usulan permintaan pengadaan barang/jasa sudah dibuatkan Usulan Pengadaan Melalui SIT  ≤ 70%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Masih ada Usulan Permintaan Pengadaan yang dikembalikan kepada user ≤ 10% karena Dokumen Pendukung (TOR, RAB) kurang lengkap',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Masih ada Usulan Pengadaan kepada inventory/perencana pengadaan yang dikembalikan ≤ 10% karena Dokumen Pendukung Usulan pengadaan kurang lengkap',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Monitoring dan evaluasi Usulan pengadaan sudah dilaksanakan dan terdokumentasi',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan masuk ke fungsi pelaksana pengadaan sesuai dengan timeline pengadaan ≤ 65% dari total usulan pengadaan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPBJ Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPBJLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPBJLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPBJ milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPBJ'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Setiap Usulan permintaan pengadaan barang/jasa sudah dibuatkan Usulan Pengadaan Melalui SIT  ≤ 80%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Masih ada Usulan Permintaan Pengadaan yang dikembalikan kepada user ≤ 5% karena Dokumen Pendukung (TOR, RAB) kurang lengkap',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Masih ada Usulan Pengadaan yang dikembalikan kepada inventory/perencana pengadaan ≤ 5% karena Dokumen Pendukung Usulan Pengadaan kurang lengkap',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Aplikasi Monitoring dan evaluasi Usulan pengadaan sudah dilaksanakan, terdokumentasi dan disesuaikan terhadap prioritas proses pengadaan',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan masuk ke fungsi pelaksana pengadaan sesuai dengan timeline pengadaan ≤ 85% dari total usulan pengadaan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPBJ Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPBJLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPBJLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPBJ milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPBJ'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Setiap Usulan permintaan pengadaan barang/jasa sudah dibuatkan Usulan Pengadaan Melalui SIT  ≤ 90%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Tidak ada Usulan Permintaan Pengadaan yang dikembalikan kepada user Dokumen Pendukung sudah lengkap',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Tidak ada Usulan Pengadaan yang dikembalikan kepada inventory/perencana pengadaan',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Analisa proses perencanaan usulan pengadaan sudah dilaksanakan dan terdokumentasi',
+                'deskripsi' => '*Rekap Analisa proses perencanaan usulan pengadaan',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan masuk ke fungsi pelaksana pengadaan sesuai dengan timeline pengadaan ≤ 90% dari total usulan pengadaan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPBJ Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPBJLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPBJLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPBJ milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPBJ'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Setiap Usulan permintaan pengadaan barang/jasa sudah dibuatkan Usulan Pengadaan Melalui SIT  ≤ 100%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan masuk ke fungsi pelaksana pengadaan sesuai dengan timeline pengadaan 100% dari total usulan pengadaan',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Evaluasi atas analisa perencanaan usulan pengadaan sudah dilaksanakan dan terdokumentasi',
+                'deskripsi' => '*Rekap Analisa perencanaan usulan pengadaan',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Improvement terhadap Aplikasi Monitoring Pengadaan',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Aplikasi Monitoring Usulan Pengadaan dapat dijadikan benchmarking/acuan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPBJ Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPPELevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPPELevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPPE milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPPE'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring proses pengadaan sudah dilakukan secara manual dan computerized',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Media informasi terkait pengadaan barang/jasa sudah ada melalui Web atau Media Lainnya',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Sudah dibuat Checklist dokumen proses pengadaan barang/jasa',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pembuatan PO/SPK/Kontrak Perjanjian dalam SIT sesuai dengan Kontrak Pengadaan Barang/Jasa',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pembuatan dokumen pengadaan dilakukan secara computerized (Masih menggunakan MS. Office)',
+                'deskripsi' => '*Berita Acara proses pengadaan',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPPE Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPPELevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPPELevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPPE milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPPE'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring pengadaan sudah dilakukan melalui Aplikasi Monitoring Pengadaan Online',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Media informasi terkait pengadaan barang/jasa sudah ada melalui Web dan Media Lainnya',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan Terkontrak dan terdokumentasi dalam SIT sesuai dengan timeline pengadaan ≤ 65% dari total usulan pengadaan',
+                'deskripsi' => '- Nilai Purchase Effectiveness (PO/PR) = 50% ≤ X≤ 65%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dan komunikasi dengan bidang terkait untuk meningkatkan kinerja proses pengadaan barang/jasa',
+                'deskripsi' => '*Pelaksanaan koordinasi dan komunikasi dilakukan 1 kali dalam 3 bulan',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Melakukan perhitungan Efisiensi BPP ( X ≤ 3%)',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPPE Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPPELevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPPELevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPPE milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPPE'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring proses pengadaan sudah dilakukan melalui Aplikasi Monitoring Pengadaan Online dan terdapat ringkasan proses pengadaan',
+                'deskripsi' => '*Ringkasan total Proses PR,PO dan Nilai Pengadaan',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dengan bidang terkait, terhadap Pelaksanaan Proses Pengadaan, yang diwajibkan dalam pedoman CSMS PT PLN NP',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan Terkontrak dan terdokumentasi dalam SIT sesuai dengan timeline pengadaan ≤ 85% dari total usulan pengadaan',
+                'deskripsi' => '- Nilai Purchase Effectiveness (PO/PR) = 65% ≤ X≤ 85%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dan komunikasi dengan bidang terkait untuk meningkatkan kinerja proses pengadaan barang/jasa',
+                'deskripsi' => '*Pelaksanaan koordinasi dan komunikasi dilakukan 1 kali dalam 2 bulan',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Melakukan perhitungan Efisiensi BPP ( X ≤ 4%)',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPPE Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPPELevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPPELevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPPE milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPPE'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Evaluasi dan tindak lanjut monitoring proses pengadaan sudah dilakukan melalui Aplikasi Monitoring Pengadaan Online, terdapat ringkasan proses pengadaan dan sudah terdokumentasi dalam SIT ≤ 75%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Pelaksanaan Proses Pengadaan, yang diwajibkan dalam pedoman CSMS PT PLN NP, telah menerapkan program CSMS dengan melakukan input data proses dalam aplikasi CSMS',
+                'deskripsi' => '- Rekap data pengadaan yang diwajibkan memiliki CSMS',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan Terkontrak dan terdokumentasi dalam SIT sesuai dengan timeline pengadaan ≤ 100% dari total usulan pengadaan',
+                'deskripsi' => '- Nilai Purchase Effectiveness (PO/PR) = 85% ≤ X≤ 100%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dan komunikasi dengan bidang terkait untuk meningkatkan kinerja proses pengadaan barang/jasa',
+                'deskripsi' => '*Pelaksanaan koordinasi dan komunikasi dilakukan 1 kali dalam 1 bulan',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Melakukan perhitungan Efisiensi BPP ( X ≤5%)',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPPE Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: MPPELevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class MPPELevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area MPPE milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'MPPE'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Evaluasi dan tindak lanjut monitoring proses pengadaan sudah dilakukan melalui Aplikasi Monitoring Pengadaan Online, terdapat ringkasan proses pengadaan dan sudah terdokumentasi dalam SIT ≤ 100%',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Usulan Pengadaan Terkontrak dan terdokumentasi dalam SIT sesuai dengan timeline pengadaan 100% dari total usulan pengadaan dan terdapat continuous improvement',
+                'deskripsi' => '*Nilai Purchase Effectiveness (PO/PR) = 100%',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan perhitungan Efisiensi BPP ( X ≤ 6%)',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Hasil evaluasi proses pengadaan barang/jasa menjadi masukan improvement dalam proses pengadaan barang/jasa sejenis berikutnya',
+                'deskripsi' => '*Dapat berupa Lesson Learned dari kendala proses pengadaan beserta improvement yang dilakukan',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Monitoring terhadap proses pengadaan dapat dijadikan benchmarking/acuan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria MPPE Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPBLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPBLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring dan scheduling rencana kedatangan barang di gudang sudah dilaksanakan belum secara periodik',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Pemilahan /pemisahan secara fisik terhadap material/barang sedang dalam proses transaksi sudah dilakukan',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Penerimaan, pengeluaran dan pengembalian barang dilakukan pencatatan secara sistem SIT',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Waktu proses penerimaan barang dari penyedia sampai dengan berita acara pemeriksaan tepat waktu (Maksimal 14 Hari Kalender)',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Fungsi Ruang Penerimaan Barang (Import Area) dan Ruang Pengeluaran Barang (Export Area) Sudah Tersedia',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPB Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPBLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPBLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring dan scheduling rencana kedatangan barang di gudang sudah dilaksanakan secara periodik',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Pemilahan /pemisahan secara fisik terhadap material/barang sedang dalam proses transaksi sudah dilakukan dan sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Penerimaan dilakukan pencatatan secara sistem SIT dan sudah dilengkapi dokumen pendukung penerimaan barang di gudang (Berita Acara Penerimaan Barang)',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Setiap pengeluaran barang dilakukan pencatatan secara sistem SIT dan sudah dilengkapi dengan picking slip atau MR (Material manual requisition)',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pengembalian barang secara fisik sudah dilakukan, dicatatkan secara sistem SIT dan sudah dilengkapi dengan dokumen pengembalian barang',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPB Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPBLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPBLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Evaluasi terhadap Monitoring dan scheduling rencana kedatangan barang di gudang sudah dilaksanakan secara periodik',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Dilakukan penjadwalan penerimaan/pengeluaran barang secara fisik berdasarkan monitoring PO dan Picking Slip dalam SIT, sehingga penanganan barang dapat dilakukan sesuai prosedur tata laksana gudang',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Penerimaan dilakukan pencatatan secara sistem SIT, sudah dilengkapi dokumen pendukung penerimaan barang di gudang (Berita Acara Penerimaan Barang) dan dicatatkan pada kartu gantung',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Setiap pengeluaran barang dilakukan pencatatan secara sistem SIT dan sudah dilengkapi dengan picking slip atau MR (Material manual requisition) dan dicatatkan pada kartu gantung',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pengembalian barang secara fisik sudah dilakukan, dicatatkan secara sistem SIT, sudah dilengkapi dengan dokumen pengembalian barang dan dicatatkan pada kartu gantung dan diberikan label status material sesuai dengan prosedur tata laksana pergudangan',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPB Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPBLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPBLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Sudah dilakukan tindak lanjut terhadap Evaluasi monitoring dan scheduling rencana kedatangan dan transaksi pengeluaran barang, Penyelesaian tindak lanjut ≤75%',
+                'deskripsi' => '*Dapat berdasarkan realisasi jadwal penerimaan/pengeluaran barang, jumlah barang dalam SIT, kondisi barang setelah penanganan pemindahan akibat transaksi, kondisi peralatan penangangan barang dan pergudangan, serta faktor pergudangan lain untuk menunjang pelayanan gudang',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Penerimaan dilakukan pencatatan secara sistem SIT, sudah dilengkapi dokumen pendukung penerimaan barang di gudang (Berita Acara Penerimaan Barang), dicatatkan pada kartu gantung, dan ditempatkan sesuai dengan bin location',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Setiap pengeluaran barang dilakukan pencatatan secara sistem SIT dan sudah dilengkapi dengan picking slip atau MR (Material manual requisition), dicatatkan pada kartu gantung dan ditempatkan pada area ekspor',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pengembalian barang secara fisik sudah dilakukan, dicatatkan secara sistem SIT, sudah dilengkapi dengan dokumen pengembalian barang, dicatatkan pada kartu gantung, diberikan label status material sesuai dengan prosedur tata laksana pergudangan dan dilakukan pemisahan penyimpanan sesuai dengan label status',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Dilakukan evaluasi proses pengelolaan transaksi barang di gudang',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPB Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPBLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPBLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPB milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPB'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Terdapat Tindak lanjut terhadap evaluasi proses pengelolaan transaksi barang di gudang',
+                'deskripsi' => '*Tindak lanjut dapat berupa kegiatan yang meningkatkan pelayanan gudang dalam pengelolaan transaksi, seperti perawatan peralatan, meningkatkan 5S gudang, koordinasi dengan bidang terkait, serta kegiatan lain yang dapat menunjang progress implementasi Tata Laksana Pergudangan.',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Penyelesaian tindak lanjut terhadap Evaluasi monitoring dan scheduling rencana kedatangan dan transaksi pengeluaran barang sudah dilakukan 100%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Tidak terdapat material selisih jumlah dalam SIT akibat dari kesalahan penanganan saat penerimaan/pengeluaran barang di Gudang',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan improvement berkelanjutan berdasarkan evaluasi proses pengelolaan transaksi material untuk meningkatkan pelayanan gudang',
+                'deskripsi' => '*Dapat berupa program yang bertujuan mempercepat pelayanan, meningkatkan penanganan barang, meningkatkan tata kelola administrasi gudang, serta program pendukung lain untuk mencapai KPI Service Level 100%.',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Pengelolaan Penerimaan dan Pengeluaran Barang menjadi acuan/benchmark',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPB Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPMLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPMLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPM milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPM'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Melakukan pengelolaan dan pengendalian persediaan material',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan penyusunan proyeksi Rencana Persediaan dan mengirimkan ke kantor pusat pada bulan Januari',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Laporan Manajemen Material Telah dibuat setiap bulan ditanda tangani atasan setara manajer dan dikirimkan melalui OA selambat-lambatnya Minggu pertama bulan berikutnya',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan review realisasi persediaan dengan rencana persediaan bulanan Deviasi pencapaian ITO bulanan ≤70%',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Realisasi nilai Inventory Akhir Tahun ≤80% terhadap target',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPM Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPMLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPMLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPM milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPM'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Melakukan pengelolaan dan pengendalian persediaan material setiap 6 bulan',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Laporan Manajemen Material Telah dibuat setiap bulan dan dilengkapi ringkasan kinerja hasil manajemen material',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan review realisasi persediaan dengan rencana persediaan bulanan Deviasi pencapaian ITO bulanan ≤50%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Realisasi nilai Inventory Akhir Tahun ≤90% terhadap target',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Monitoring pemanfaatan Material Deadstock',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPM Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPMLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPMLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPM milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPM'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Melakukan pengelolaan dan pengendalian persediaan material 3 bulan',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan Analisa kinerja hasil manajemen material pada laporan manajemen material',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan review realisasi persediaan dengan rencana persediaan bulanan Deviasi pencapaian ITO bulanan ≤30%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Realisasi nilai Inventory Akhir Tahun ≤100% terhadap target',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Monitoring pemanfaatan Material Deadstock dengan prosentase penurunan nilai deadstock <10%',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPM Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPMLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPMLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPM milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPM'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring dan pengendalian persediaan material sudah dilaksanakan secara rutin setiap 1 (satu) bulan, data terdokumen dan tersaji dengan baik, mudah diakses, lengkap dengan alokasi dan jadwal pemakaian',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan Evaluasi kinerja hasil manajemen material pada laporan manajemen material',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan review realisasi persediaan dengan rencana persediaan bulanan Deviasi pencapaian ITO bulanan ≤10%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Realisasi nilai Inventory Akhir Tahun >100% terhadap target',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Monitoring pemanfaatan Material Deadstock dengan prosentase penurunan nilai deadstock ≥10%',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPM Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: PPMLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class PPMLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area PPM milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'PPM'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Monitoring dan pengendalian persediaan material sudah dilaksanakan secara rutin setiap 1 (satu) bulan, data terdokumen dan tersaji dengan baik, mudah diakses, lengkap dengan alokasi dan jadwal pemakaian, ada analisa dan evaluasi, dikomunikasikan ke bidang terkait, ada action plant  terhadap hasil analisa dan eveluasi',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi dan tindak lanjut evaluasi kinerja hasil manajemen material dengan bidang terkait',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Tidak ada Deviasi pencapaian ITO bulanan terhadap target',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Menjadikan hasil evaluasi pencapaian target rencana persediaan dan implementasi Inventory Policy sebagai masukan dalam pelaksanaan pengelolaan persediaan pada periode berikutnya',
+                'deskripsi' => '*Hasil evaluasi dapat dituliskan berupa Notulensi, Catatan Bidang, atau Lesson Learned',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Monitoring pemanfaatan Material Deadstock dengan prosentase penurunan nilai deadstock ≥30%',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria PPM Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SMSLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SMSLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SMS milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SMS'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pelaksanaan Workshop Inventory Policy Setiap Awal Semester',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Menyusun Laporan Hasil Workshop Inventory Policy dan rekomendasi kontrak payung yang telah ditanda tangain atasan setara manajer dan dikirim melalui OA ke Kantor Pusat bulan pertama pada awal semester',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Implementasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 60% dari rekomendasi Inventory Policy',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Akurasi setting ROP/EOQ dan ABC Analisis pada SIT ≤ 60%',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Konsistensi setting ROP/EOQ dan ABC Analisis pada SIT ≤ 60%',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SMS Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SMSLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SMSLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SMS milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SMS'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Implementasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 70% dari rekomendasi Inventory Policy',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Akurasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤70%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Konsistensi setting ROP/EOQ dan ABC Analisis pada SIT, ≤70%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan review terhadap Implementasi, Akurasi, dan Konsistensi Setting ROP/EOQ',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi lintas bidang terkait pemenuhan material setting ROP/EOQ',
+                'deskripsi' => '*Pemenuhan pelayanan terhadap permintaan material (Service Level) ≤ 90%',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SMS Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SMSLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SMSLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SMS milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SMS'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Implementasi setting ROP/EOQ dan ABC Analisis pada SIT , ≤ 80% dari rekomendasi Inventory Policy',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Akurasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 80%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Konsistensi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 80%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan evaluasi terhadap review Implementasi, Akurasi, dan Konsistensi Setting ROP/EOQ',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi lintas bidang terkait pemenuhan material setting ROP/EOQ',
+                'deskripsi' => '*Pemenuhan pelayanan terhadap permintaan material (Service Level) ≤ 95%',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SMS Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SMSLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SMSLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SMS milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SMS'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Implementasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 90% dari rekomendasi Inventory Policy',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Akurasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 90%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Konsistensi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 90%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi lintas bidang terkait pemenuhan material setting ROP/EOQ',
+                'deskripsi' => '*Pemenuhan pelayanan terhadap permintaan material (Service Level) >95%',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Menjadikan hasil evaluasi pencapaian implementasi Inventory Policy sebagai masukan dalam pelaksanaan pengelolaan persediaan pada periode berikutnya',
+                'deskripsi' => '*Hasil evaluasi dapat dituliskan berupa Notulensi, Catatan Bidang, atau Lesson Learned',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SMS Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SMSLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SMSLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SMS milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SMS'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Implementasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 100% dari rekomendasi Inventory Policy',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Akurasi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 100%',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Konsistensi setting ROP/EOQ dan ABC Analisis pada SIT, ≤ 100%',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melakukan koordinasi lintas bidang terkait pemenuhan material setting ROP/EOQ',
+                'deskripsi' => '*Pemenuhan pelayanan terhadap permintaan material (Service Level) 100%',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Implementasi kebijakan persediaan menjadi acuan/benchmarking',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SMS Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SOLevel1Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SOLevel1Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SO milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SO'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 1
+        $level = MaturityLevel::where(
+            'level',
+            1
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara harian terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi pada hari itu sudah dilaksanakan',
+                'deskripsi' => '*Checklist Implementasi No 8.1 terlaksana ≥70%',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan penelusuran penyebab selisih atas pengecekan secara harian transaksi pada hari itu',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pelaksanaan Stock Opname tahunan direncanakan sesuai dengan data semua material gudang yang memiliki SOH>0 dan tercatat dalam SIT',
+                'deskripsi' => null,
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara tahunan terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi sudah dilaksanakan',
+                'deskripsi' => '*Checklist Implementasi No 8.2 terlaksana ≥70%',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Menyusun Berita Acara Stock Opname dan dilaporkan kepada manajemen unit dan kantor pusat',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SO Level 1 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SOLevel2Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SOLevel2Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SO milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SO'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 2
+        $level = MaturityLevel::where(
+            'level',
+            2
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara harian terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi pada hari itu sudah dilaksanakan',
+                'deskripsi' => '*Checklist Implementasi No 8.1 terlaksana ≥80%',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Melakukan penelusuran dan penyelesaian penyebab selisih atas pengecekan secara harian transaksi pada hari itu',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara tahunan terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi sudah dilaksanakan, baik secara jumlah dan kondisi material',
+                'deskripsi' => '*Checklist Implementasi No 8.2 terlaksana ≥80%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Penelusuran penyebab selisih atas pengecekan secara tahunan sudah dilaksanakan ≥80%',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Menyusun Berita Acara Stock Opname secara sistematis sesuai dengan hasil pengecekan jumlah dan kondisi fisik barang di gudang dan dilaporkan kepada manajemen unit dan kantor pusat',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SO Level 2 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SOLevel3Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SOLevel3Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SO milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SO'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 3
+        $level = MaturityLevel::where(
+            'level',
+            3
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara harian terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi pada hari itu sudah dilaksanakan',
+                'deskripsi' => '*Checklist Implementasi No 8.1 terlaksana ≥90%',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Dilakukan rekapitulasi bulanan penelusuran dan penyelesaian penyebab selisih atas pengecekan secara harian transaksi pada hari itu, baik secara SIT maupun Kartu gantung',
+                'deskripsi' => '*Didokumentasikan dan diarsipkan dengan baik',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara tahunan terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi sudah dilaksanakan, baik secara jumlah dan kondisi material',
+                'deskripsi' => '*Checklist Implementasi No 8.2 terlaksana ≥90%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Berdasarkan hasil pengecekan jumlah dan penelusuran penyebab selisih, langsung dilakukan koreksi pada SIT dan kartu gantung saat penyebab sudah ditemukan',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Menyusun Berita Acara dan laporan Stock Opname secara sistematis dilaporkan kepada manajemen unit dan kantor pusat',
+                'deskripsi' => '- Ringkasan hasil stock opname
+- Ringkasan kriteria klasifikasi status material',
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SO Level 3 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SOLevel4Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SOLevel4Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SO milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SO'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 4
+        $level = MaturityLevel::where(
+            'level',
+            4
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara harian terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi pada hari itu sudah dilaksanakan',
+                'deskripsi' => '*Checklist Implementasi No 8.1 terlaksana 100%',
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Dilakukan rekapitulasi bulanan penelusuran dan penyelesaian penyebab selisih atas pengecekan secara harian transaksi pada hari itu, baik secara SIT maupun Kartu gantung',
+                'deskripsi' => '*Didokumentasikan dan diarsipkan dengan baik
+*Rekapitulasi pengecekan harian dikirimkan ke kantor pusat melalui FTP',
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Pemeriksaan dan pengecekan secara tahunan terhadap kesesuaian antara jumlah material secara fisik dan catatan/ sistem untuk material / barang yang ada transaksi sudah dilaksanakan, baik secara jumlah dan kondisi material',
+                'deskripsi' => '*Checklist Implementasi No 8.2 terlaksana 100%',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Laporan Stock Opname dibuat secara sistematis dan memuat data',
+                'deskripsi' => '- Ringkasan hasil stock opname
+- Ringkasan kriteria klasifikasi status material
+- Tindak lanjut terhadap selisih material',
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Dilakukan evaluasi terkait hasil stock opname untuk menghasilkan rekomendasi program optimalisasi pemanfaatan material persediaan gudang, bersama dengan bidang terkait',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SO Level 4 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SOLevel5Seeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Criterion;
+use App\Models\SubArea;
+use App\Models\MaturityLevel;
+use Illuminate\Database\Seeder;
+
+class SOLevel5Seeder extends Seeder
+{
+    public function run(): void
+    {
+        // Cari sub-area SO milik Banjarsari
+        $subArea = SubArea::where(
+            'kode_sub_area',
+            'SO'
+        )
+        ->whereHas('unit', function ($query) {
+            $query->where('nama_unit', 'Banjarsari');
+        })
+        ->firstOrFail();
+
+        // Cari Level 5
+        $level = MaturityLevel::where(
+            'level',
+            5
+        )->firstOrFail();
+
+        $kriterias = [
+            [
+                'kode_kriteria' => '1',
+                'nama_kriteria' =>
+                    'Tidak terdapat  selisih jumlah antara pengecekan fisik dan data',
+                'deskripsi' => null,
+                'urutan' => 1,
+            ],
+            [
+                'kode_kriteria' => '2',
+                'nama_kriteria' =>
+                    'Tidak terdapat penambahan jumlah barang tidak layak pakai (rusak, obsolete, atau expired) berdasarkan hasil stock opname',
+                'deskripsi' => null,
+                'urutan' => 2,
+            ],
+            [
+                'kode_kriteria' => '3',
+                'nama_kriteria' =>
+                    'Melakukan improvement berdasarkan evaluasi hasil stock opname untuk meningkatkan kegiatan pengelolaan pergudangan',
+                'deskripsi' => '*Dapat berupa program yang bertujuan mempercepat pelayanan, meningkatkan perawatan terhadap barang yang disimpan, dan kelengkapan pencatatan material gudang',
+                'urutan' => 3,
+            ],
+            [
+                'kode_kriteria' => '4',
+                'nama_kriteria' =>
+                    'Melaporkan dan menindak lanjuti kondisi barang/material tipe P (Rusak dapat diperbaiki), D (Deskripsi tidak tepat), T (Baik tidak dapat digunakan)',
+                'deskripsi' => null,
+                'urutan' => 4,
+            ],
+            [
+                'kode_kriteria' => '5',
+                'nama_kriteria' =>
+                    'Membuat usulan penghapusan atau pembursaan barang/material sesuai kriteria hasil stock opname kepada manajeman',
+                'deskripsi' => null,
+                'urutan' => 5,
+            ],
+        ];
+
+        foreach ($kriterias as $kriteria) {
+            Criterion::updateOrCreate(
+                [
+                    'sub_area_id' => $subArea->id,
+                    'maturity_level_id' => $level->id,
+                    'kode_kriteria' => $kriteria['kode_kriteria'],
+                ],
+                [
+                    'nama_kriteria' => $kriteria['nama_kriteria'],
+                    'deskripsi' => $kriteria['deskripsi'],
+                    'urutan' => $kriteria['urutan'],
+                ]
+            );
+        }
+
+        $this->command->info(
+            'Kriteria SO Level 5 Banjarsari berhasil disimpan.'
+        );
+    }
+}
+
+========================================
+FILE: SubAreaSeeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\SubArea;
+use Illuminate\Database\Seeder;
+
+class SubAreaSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $data = [
+            ['CAT', 'Catalogue'],
+            ['MPBJ', 'Mengelola Permintaan Penyediaan Barang dan Jasa dari Unit O&M'],
+            ['SMS', 'Setting Minimum Stock (Implementasi Kebijakan Persediaan)'],
+            ['PPM', 'Persediaan dan Perputaran Material'],
+            ['MKP', 'Mengevaluasi dan Membina Kinerja Penyedia Barang dan Jasa'],
+            ['MPPE', 'Monitoring, Pengendalian dan Purchase Effectiveness'],
+            ['ISK', 'Implementasi Sistem Kontrak Payung'],
+            ['PPB', 'Pengelolaan Penerimaan dan Pengeluaran Barang'],
+            ['APB', 'Administrasi & Pengelolaan Barang'],
+            ['SO', 'Stock Opname'],
+        ];
+
+        foreach ($data as $index => [$kode, $nama]) {
+            SubArea::updateOrCreate(
+                ['kode_sub_area' => $kode],
+                [
+                    'nama_sub_area' => $nama,
+                    'urutan' => $index + 1,
+                    'aktif' => true,
+                ]
+            );
+        }
+    }
+}
+
+========================================
+FILE: UnitSeeder.php
+========================================
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Unit;
+use Illuminate\Database\Seeder;
+
+class UnitSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT001'],
+            [
+                'nama_unit' => 'Banjarsari',
+                'lokasi' => 'Banjarsari',
+                'aktif' => true,
+            ]
+        );
+
+        Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT002'],
+            [
+                'nama_unit' => 'Asahan',
+                'lokasi' => 'Asahan',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT003'],
+            [
+                'nama_unit' => 'Belitung',
+                'lokasi' => 'Belitung',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT004'],
+            [
+                'nama_unit' => 'Bangka',
+                'lokasi' => 'Bangka',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT005'],
+            [
+                'nama_unit' => 'Tembilahan',
+                'lokasi' => 'Tembilahan',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT006'],
+            [
+                'nama_unit' => 'Ketapang',
+                'lokasi' => 'Ketapang',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT007'],
+            [
+                'nama_unit' => 'Amurang',
+                'lokasi' => 'Amurang',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT008'],
+            [
+                'nama_unit' => 'Tidore',
+                'lokasi' => 'Tidore',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT009'],
+            [
+                'nama_unit' => 'Bolok',
+                'lokasi' => 'Bolok',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT010'],
+            [
+                'nama_unit' => 'Ropa',
+                'lokasi' => 'Ropa',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT011'],
+            [
+                'nama_unit' => 'Kendari',
+                'lokasi' => 'Kendari',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT012'],
+            [
+                'nama_unit' => 'Anggrek',
+                'lokasi' => 'Anggrek',
+                'aktif' => true,
+            ]
+        );
+
+         Unit::updateOrCreate(
+            ['kode_unit' => 'UNIT013'],
+            [
+                'nama_unit' => 'Ampana',
+                'lokasi' => 'Ampana',
+                'aktif' => true,
+            ]
+        );
+    }
+}
+
