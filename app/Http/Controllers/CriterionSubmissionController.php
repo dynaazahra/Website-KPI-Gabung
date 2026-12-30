@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Unit;
+use App\Models\User;
 use App\Models\Criterion;
 use App\Models\CriterionSubmission;
+use App\Notifications\UnitActivityNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -38,39 +40,37 @@ class CriterionSubmissionController extends Controller
     }
 
     /**
-     * Menampilkan daftar kriteria milik unit yang sedang login.
+     * Menampilkan daftar kriteria milik unit.
      */
-   
-public function index()
-{
-    $unit = $this->getUserUnit();
+    public function index()
+    {
+        $unit = $this->getUserUnit();
 
-    $criteria = \App\Models\Criterion::with([
-        'subArea',
-        'maturityLevel'
-    ])
-        ->whereHas('subArea', function ($query) use ($unit) {
-            $query->where('unit_id', $unit->id);
-        })
-        ->orderBy('sub_area_id')
-        ->orderBy('maturity_level_id')
-        ->orderBy('urutan')
-        ->get();
+        $criteria = Criterion::with([
+            'subArea',
+            'maturityLevel',
+        ])
+            ->whereHas('subArea', function ($query) use ($unit) {
+                $query->where('unit_id', $unit->id);
+            })
+            ->orderBy('sub_area_id')
+            ->orderBy('maturity_level_id')
+            ->orderBy('urutan')
+            ->get();
 
-    $submissions = \App\Models\CriterionSubmission::where(
-        'unit_id',
-        $unit->id
-    )
-        ->get()
-        ->keyBy('criterion_id');
+        $submissions = CriterionSubmission::where(
+            'unit_id',
+            $unit->id
+        )
+            ->get()
+            ->keyBy('criterion_id');
 
-    return view('Unit.submissions.index', compact(
-        'unit',
-        'criteria',
-        'submissions'
-    ));
-}
-
+        return view('Unit.submissions.index', compact(
+            'unit',
+            'criteria',
+            'submissions'
+        ));
+    }
 
     /**
      * Menyimpan dokumen bukti kriteria.
@@ -114,6 +114,13 @@ public function index()
         $path = $request->file('file_bukti')
             ->store('bukti-kriteria/' . $unit->id, 'public');
 
+        if (!$path) {
+            return back()->with(
+                'error',
+                'Dokumen gagal disimpan. Silakan coba kembali.'
+            );
+        }
+
         // Hapus dokumen lama setelah file baru berhasil disimpan.
         if ($submission && $submission->file_bukti) {
             Storage::disk('public')->delete($submission->file_bukti);
@@ -130,6 +137,21 @@ public function index()
                 'catatan_admin' => null,
             ]
         );
+
+        // Kirim notifikasi kepada seluruh akun Unit terkait.
+        $usersUnit = User::where('unit_id', $unit->id)
+            ->where('role', 'unit')
+            ->get();
+
+        foreach ($usersUnit as $user) {
+            $user->notify(new UnitActivityNotification([
+                'title' => 'Bukti Maturity Level Berhasil Diunggah',
+                'message' => 'Bukti kriteria Maturity Level telah berhasil diunggah dan sedang menunggu verifikasi Admin.',
+                'type' => 'pending',
+                'category' => 'maturity_level',
+                'url' => route('dashboardUnit'),
+            ]));
+        }
 
         return redirect()
             ->route('Unit.submissions.index')

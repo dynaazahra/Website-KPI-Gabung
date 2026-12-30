@@ -20,6 +20,9 @@
         $periodeId = $periodeId ?? $selectedPeriod?->id;
         $canUpload = $canUpload ?? false;
 
+        $notifikasiTerbaru = $notifikasiTerbaru ?? collect();
+        $jumlahNotifikasiBelumDibaca = (int) ($jumlahNotifikasiBelumDibaca ?? 0);
+
         $semesterLabels = $riwayatSemester->map(fn ($item) => $item->tahun . ' - S' . $item->semester)->values();
         $nilaiMLSemester = $riwayatSemester->map(fn ($item) => (float) $item->nilai_ml)->values();
         $nilaiKPISemester = $riwayatSemester->map(fn ($item) => (float) $item->nilai_kpi)->values();
@@ -37,6 +40,7 @@
     @endphp
 
     <title>Portal Unit - {{ $namaUnit }} | PLN NPS</title>
+
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -68,6 +72,10 @@
             -webkit-tap-highlight-color:transparent;
         }
 
+        /* =========================
+           TOPBAR
+        ========================= */
+
         .topbar {
             min-height:92px;
             padding:12px 2.7%;
@@ -78,7 +86,7 @@
             background:rgba(255,255,255,.96);
             border-bottom:1px solid #dceefa;
             position:relative;
-            z-index:10;
+            z-index:100;
         }
 
         .brand,.profile,.topbar-actions {
@@ -103,6 +111,10 @@
             font-size:11px;
             margin-top:3px;
             color:var(--muted);
+        }
+
+        .topbar-actions {
+            gap:17px;
         }
 
         .profile {
@@ -155,6 +167,359 @@
             color:#dc4545;
             border-color:#ffcaca;
         }
+        
+        /* =========================================
+        NOTIFICATION WRAPPER
+        ========================================= */
+
+        .notification-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================
+        NOTIFICATION BUTTON
+        ========================================= */
+
+        .notification-toggle {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border: 1px solid #dcecf9;
+            border-radius: 12px;
+            background: #f0f7ff;
+            color: #0756a4;
+            cursor: pointer;
+            transition: background 0.2s ease,
+                        transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .notification-toggle:hover {
+            background: #dceeff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(7, 86, 164, 0.10);
+        }
+
+        .notification-toggle:focus-visible {
+            outline: 3px solid rgba(7, 139, 208, 0.25);
+            outline-offset: 3px;
+        }
+
+        .notification-toggle svg {
+            display: block;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================
+        NOTIFICATION COUNT
+        ========================================= */
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+            border-radius: 20px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        /* =========================================
+        NOTIFICATION DROPDOWN
+        ========================================= */
+
+        .notification-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            z-index: 1000;
+            width: 365px;
+            max-width: calc(100vw - 30px);
+            max-height: 470px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #dcecf9;
+            border-radius: 17px;
+            box-shadow: 0 15px 40px rgba(20, 75, 120, 0.17);
+        }
+
+        .notification-menu[hidden] {
+            display: none !important;
+        }
+
+        /* =========================================
+        DROPDOWN HEADER
+        ========================================= */
+
+        .notification-menu-header {
+            padding: 17px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #e7f1f9;
+            background: #fff;
+        }
+
+        .notification-menu-header h3 {
+            margin: 0;
+            color: #123f70;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .notification-menu-header span {
+            color: #078bd0;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* =========================================
+        NOTIFICATION LIST
+        ========================================= */
+
+        .notification-list {
+            max-height: 370px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .notification-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .notification-list::-webkit-scrollbar-thumb {
+            background: #c9deee;
+            border-radius: 10px;
+        }
+
+        .notification-list::-webkit-scrollbar-track {
+            background: #f5faff;
+        }
+
+        /* =========================================
+        NOTIFICATION ITEM
+        ========================================= */
+
+        .notification-item {
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            border-bottom: 1px solid #edf3f8;
+            background: #fff;
+            transition: background 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background: #f8fbff;
+        }
+
+        .notification-item.unread {
+            background: #f1f9ff;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        /* =========================================
+        NOTIFICATION ICON
+        ========================================= */
+
+        .notification-item-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #e3f5ff;
+            color: #078bd0;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        /* =========================================
+        NOTIFICATION CONTENT
+        ========================================= */
+
+        .notification-item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-item-title {
+            color: #174779;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-item-message {
+            margin-top: 4px;
+            color: #6685a3;
+            font-size: 10px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-item-time {
+            display: block;
+            margin-top: 6px;
+            color: #91a8bc;
+            font-size: 9px;
+        }
+
+        /* =========================================
+        UNREAD INDICATOR
+        ========================================= */
+
+        .notification-unread-dot {
+            width: 8px;
+            height: 8px;
+            flex-shrink: 0;
+            margin-top: 5px;
+            border-radius: 50%;
+            background: #078bd0;
+        }
+
+        /* =========================================
+        EMPTY NOTIFICATION
+        ========================================= */
+
+        .notification-empty {
+            padding: 30px 18px;
+            text-align: center;
+            color: #7896b1;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .notification-empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            color: #078bd0;
+        }
+
+        .notification-empty-icon svg {
+            display: block;
+        }
+
+        .notification-empty strong {
+            display: block;
+            color: #174779;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .notification-empty p {
+            margin: 5px 0 0;
+        }
+
+        /* =========================================
+        NOTIFICATION FOOTER
+        ========================================= */
+
+        .notification-menu-footer {
+            padding: 13px 16px;
+            border-top: 1px solid #e7f1f9;
+            background: #fbfdff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification-menu-footer a {
+            color: #078bd0;
+            font-size: 10px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .notification-menu-footer a:hover {
+            color: #075b9a;
+            text-decoration: underline;
+        }
+
+        /* =========================================
+        READ NOTIFICATION BUTTON
+        ========================================= */
+
+        .notification-read-form {
+            margin: 5px 0 0;
+        }
+
+        .notification-read-button {
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #078bd0;
+            font-family: inherit;
+            font-size: 9px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-read-button:hover {
+            color: #075b9a;
+            text-decoration: underline;
+        }
+
+        .notification-read-button:focus-visible {
+            outline: 2px solid #078bd0;
+            outline-offset: 3px;
+        }
+
+        /* =========================================
+        RESPONSIVE NOTIFICATION
+        ========================================= */
+
+        @media (max-width: 480px) {
+            .notification-menu {
+                position: fixed;
+                top: 75px;
+                right: 15px;
+                left: 15px;
+                width: auto;
+                max-width: none;
+                max-height: calc(100vh - 100px);
+            }
+
+            .notification-menu-footer {
+                flex-wrap: wrap;
+            }
+        }
+
+
+        /* =========================
+           DASHBOARD
+        ========================= */
 
         .dashboard {
             position:relative;
@@ -260,6 +625,10 @@
             margin-left:18px;
         }
 
+        /* =========================
+           PERIODE
+        ========================= */
+
         .period-selector {
             position:relative;
             z-index:2;
@@ -352,6 +721,10 @@
             border-radius:50%;
             background:#10b981;
         }
+
+        /* =========================
+           STATISTIK
+        ========================= */
 
         .stats-grid {
             display:grid;
@@ -453,6 +826,10 @@
             font-size:11px;
         }
 
+        /* =========================
+           PEMISAH KPI
+        ========================= */
+
         .kpi-divider {
             display:flex;
             align-items:center;
@@ -496,6 +873,10 @@
             font-size:12px;
             line-height:1.7;
         }
+
+        /* =========================
+           TABEL
+        ========================= */
 
         .table-card {
             position:relative;
@@ -820,6 +1201,10 @@
             border:1px solid #ffe0ad;
         }
 
+        /* =========================
+           RIWAYAT SEMESTER
+        ========================= */
+
         .semester-history {
             position:relative;
             z-index:1;
@@ -978,6 +1363,10 @@
             line-height:1.7;
         }
 
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
         @media(max-width:1100px) {
             .dashboard {
                 padding-left:3%;
@@ -1040,6 +1429,21 @@
                 width:40px;
                 height:40px;
                 font-size:19px;
+            }
+
+            .topbar-actions {
+                gap:9px;
+            }
+
+            .notification-toggle {
+                width:40px;
+                height:40px;
+                font-size:19px;
+            }
+
+            .notification-menu {
+                right:-90px;
+                width:min(365px,calc(100vw - 24px));
             }
 
             .dashboard {
@@ -1214,23 +1618,32 @@
             .semester-chart-card {
                 padding:14px;
             }
+
+            .notification-menu {
+                right:-75px;
+            }
         }
     </style>
 </head>
 
 <body>
+
 <header class="topbar">
+
     <div class="brand">
         <div class="brand-logo">
-            <img src="{{ asset('assets/images/logopln.png') }}"
-                 alt="Logo PLN"
-                 onerror="this.style.display='none'">
+            <img
+                src="{{ asset('assets/images/logopln.png') }}"
+                alt="Logo PLN"
+                onerror="this.style.display='none'"
+            >
         </div>
 
         <div>
             <div class="brand-name">
                 SELF ASSESMENT, MATURITY LEVEL - KPI STREAM SCM
             </div>
+
             <div class="brand-subtitle">
                 PT PLN Nusantara Power Services
             </div>
@@ -1238,7 +1651,182 @@
     </div>
 
     <div class="topbar-actions">
+
+        {{-- NOTIFIKASI --}}
+        <div class="notification-wrap">
+
+    <button
+        type="button"
+        class="notification-toggle"
+        id="notificationToggle"
+        aria-label="Buka notifikasi"
+        aria-expanded="false"
+        aria-controls="notificationMenu"
+    >
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+        </svg>
+
+        @if (($jumlahNotifikasiBelumDibaca ?? 0) > 0)
+            <span class="notification-count">
+                {{ $jumlahNotifikasiBelumDibaca > 99 ? '99+' : $jumlahNotifikasiBelumDibaca }}
+            </span>
+        @endif
+    </button>
+
+    <div
+        class="notification-menu"
+        id="notificationMenu"
+        hidden
+    >
+
+        <div class="notification-menu-header">
+            <h3>Notifikasi Terbaru</h3>
+
+            <span>
+                {{ $jumlahNotifikasiBelumDibaca ?? 0 }} belum dibaca
+            </span>
+        </div>
+
+        <div class="notification-list">
+
+            @forelse (($notifikasiTerbaru ?? collect()) as $notification)
+
+                @php
+                    $data = $notification->data ?? [];
+                    $isUnread = is_null($notification->read_at);
+
+                    $notificationTitle = $data['title'] ?? 'Pemberitahuan';
+                    $notificationMessage = $data['message'] ?? 'Ada pemberitahuan terbaru.';
+                    $notificationType = $data['type'] ?? 'info';
+
+                    $notificationIcon = match ($notificationType) {
+                        'approved' => '✓',
+                        'revision' => '!',
+                        'rejected' => '×',
+                        'pending' => '◷',
+                        default => '●',
+                    };
+                @endphp
+
+                <div class="notification-item {{ $isUnread ? 'unread' : '' }}">
+
+                    <div class="notification-item-icon">
+                        {{ $notificationIcon }}
+                    </div>
+
+                    <div class="notification-item-content">
+
+                        <div class="notification-item-title">
+                            {{ $notificationTitle }}
+                        </div>
+
+                        <div class="notification-item-message">
+                            {{ $notificationMessage }}
+                        </div>
+
+                        <span class="notification-item-time">
+                            {{ $notification->created_at?->diffForHumans() ?? '' }}
+                        </span>
+
+                        @if ($isUnread)
+                            <form
+                                action="{{ route('unit.notifications.read', $notification->id) }}"
+                                method="POST"
+                                class="notification-read-form"
+                            >
+                                @csrf
+
+                                <button
+                                    type="submit"
+                                    class="notification-read-button"
+                                >
+                                    Tandai sudah dibaca
+                                </button>
+                            </form>
+                        @endif
+
+                    </div>
+
+                    @if ($isUnread)
+                        <span class="notification-unread-dot"></span>
+                    @endif
+
+                </div>
+
+            @empty
+
+                <div class="notification-empty">
+
+                    <div class="notification-empty-icon">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="32"
+                            height="32"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                        >
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                            <path d="M10 21h4"/>
+                        </svg>
+                    </div>
+
+                    <strong>Belum ada notifikasi</strong>
+
+                    <p>
+                        Pemberitahuan terbaru akan muncul di sini.
+                    </p>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
+        <div class="notification-menu-footer">
+
+            <a href="{{ route('unit.notifications.index') }}">
+                Lihat Semua Notifikasi →
+            </a>
+
+            @if (($jumlahNotifikasiBelumDibaca ?? 0) > 0)
+                <form
+                    action="{{ route('unit.notifications.readAll') }}"
+                    method="POST"
+                >
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="notification-read-button"
+                    >
+                        Baca semua
+                    </button>
+                </form>
+            @endif
+
+        </div>
+
+    </div>
+</div>
+
+        {{-- PROFIL UNIT --}}
         <div class="profile">
+
             <div class="avatar">{{ $inisial }}</div>
 
             <div class="profile-info">
@@ -1248,35 +1836,54 @@
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="logout-button">Keluar</button>
+
+                <button type="submit" class="logout-button">
+                    Keluar
+                </button>
             </form>
+
         </div>
+
     </div>
+
 </header>
 
 <main class="dashboard">
-    <img src="{{ asset('assets/images/robot-pln.png') }}"
-         class="robot-top"
-         alt="Maskot PLN"
-         onerror="this.style.display='none'">
 
-    <img src="{{ asset('assets/images/robot-pln.png') }}"
-         class="robot-bottom"
-         alt=""
-         onerror="this.style.display='none'">
+    <img
+        src="{{ asset('assets/images/robot-pln.png') }}"
+        class="robot-top"
+        alt="Maskot PLN"
+        onerror="this.style.display='none'"
+    >
+
+    <img
+        src="{{ asset('assets/images/robot-pln.png') }}"
+        class="robot-bottom"
+        alt=""
+        onerror="this.style.display='none'"
+    >
 
     <section class="page-heading">
         <h1>Portal Unit {{ $namaUnit }}</h1>
+
         <div class="title-underline"></div>
-        <p>Lengkapi dokumen bukti dan pantau capaian self-assessment unit Anda.</p>
+
+        <p>
+            Lengkapi dokumen bukti dan pantau capaian self-assessment unit Anda.
+        </p>
     </section>
 
     @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
     @endif
 
     @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
     @endif
 
     @if ($errors->any())
@@ -1291,66 +1898,95 @@
 
     {{-- DROPDOWN PERIODE --}}
     <section class="period-selector">
+
         <div class="period-info">
             <div class="period-icon">▦</div>
+
             <div>
                 <h2>Periode Penilaian</h2>
-                <p>Pilih periode triwulan untuk melihat dokumen dan capaian unit.</p>
+
+                <p>
+                    Pilih periode triwulan untuk melihat dokumen dan capaian unit.
+                </p>
             </div>
         </div>
 
         @if ($daftarPeriode->isNotEmpty())
-            <form class="period-form"
-                  action="{{ route('dashboardUnit') }}"
-                  method="GET">
 
-                <select class="period-dropdown"
-                        name="periode"
-                        aria-label="Pilih periode penilaian"
-                        onchange="this.form.submit()">
+            <form
+                class="period-form"
+                action="{{ route('dashboardUnit') }}"
+                method="GET"
+            >
+
+                <select
+                    class="period-dropdown"
+                    name="periode"
+                    aria-label="Pilih periode penilaian"
+                    onchange="this.form.submit()"
+                >
 
                     @foreach ($daftarPeriode as $period)
-                        <option value="{{ $period->id }}"
-                            @selected((string) $periodeId === (string) $period->id)>
 
+                        <option
+                            value="{{ $period->id }}"
+                            @selected((string) $periodeId === (string) $period->id)
+                        >
                             {{ $period->nama_periode ?? $period->nama ?? $period->kode }}
 
                             @if (!empty($period->status))
                                 — {{ ucfirst($period->status) }}
                             @endif
                         </option>
+
                     @endforeach
+
                 </select>
+
             </form>
+
         @else
+
             <div class="period-form">
-                <span class="period-dropdown"
-                      style="display:flex;align-items:center;color:#9a6b22;background:#fffaf0;border-color:#f4dfb7">
+                <span
+                    class="period-dropdown"
+                    style="display:flex;align-items:center;color:#9a6b22;background:#fffaf0;border-color:#f4dfb7"
+                >
                     Periode belum tersedia
                 </span>
             </div>
+
         @endif
+
     </section>
 
     @if ($selectedPeriod)
+
         <div class="period-current">
             <span class="period-dot"></span>
+
             Sedang menampilkan:
+
             <strong>
                 {{ $selectedPeriod->nama_periode ?? $selectedPeriod->nama ?? $selectedPeriod->kode }}
             </strong>
+
             <span>
                 · {{ $canUpload ? 'Periode aktif - upload diizinkan' : 'Hanya lihat - upload ditutup' }}
             </span>
         </div>
+
     @endif
 
     {{-- STATISTIK --}}
     <section class="stats-grid">
+
         <article class="stat-card blue">
+
             <div class="stat-icon">♟</div>
 
             <div class="stat-content">
+
                 <div class="stat-label">
                     Rata-rata Realisasi ML dan KPI
                 </div>
@@ -1362,13 +1998,17 @@
                 <div class="stat-description">
                     Rata-rata nilai Maturity Level dan KPI
                 </div>
+
             </div>
+
         </article>
 
         <article class="stat-card green">
+
             <div class="stat-icon">◎</div>
 
             <div class="stat-content">
+
                 <div class="stat-label">
                     Target Kontrak Kinerja
                 </div>
@@ -1380,17 +2020,24 @@
                 <div class="stat-description">
                     Target capaian
                 </div>
+
             </div>
+
         </article>
+
     </section>
 
     {{-- TABEL MATURITY LEVEL --}}
     <section class="table-card">
+
         <div class="table-header">
+
             <div class="table-heading">
+
                 <div class="table-heading-icon">▤</div>
 
                 <div class="table-heading-text">
+
                     <h2>
                         LAMPIRAN PEDOMAN MATURITY LEVEL SUPPLY CHAIN MANAGEMENT (MATURITY)
                     </h2>
@@ -1400,20 +2047,29 @@
                     </p>
 
                     <div class="history-action">
-                        <a href="{{ route('riwayatKpi', ['periode' => $periodeId]) }}"
-                           class="history-button">
 
+                        <a
+                            href="{{ route('riwayatKpi', ['periode' => $periodeId]) }}"
+                            class="history-button"
+                        >
                             <span class="history-icon">↶</span>
                             Riwayat KPI
                             <span>→</span>
                         </a>
+
                     </div>
+
                 </div>
+
             </div>
 
             <div class="table-header-right">
+
                 <aside class="total-score-box">
-                    <div class="total-score-label">TOTAL SCORE ML</div>
+
+                    <div class="total-score-label">
+                        TOTAL SCORE ML
+                    </div>
 
                     <div class="total-score-value">
                         {{ number_format($nilaiMl, 2, ',', '.') }}
@@ -1422,37 +2078,51 @@
                     <div class="total-score-caption">
                         Indeks Maturity Level
                     </div>
+
                 </aside>
+
             </div>
+
         </div>
 
         <div class="table-wrapper">
             @include('Unit.tabel_sub_area')
         </div>
+
     </section>
 
     {{-- PEMISAH KPI --}}
     <div class="kpi-divider">
+
         <div class="kpi-divider-line"></div>
 
         <div class="kpi-divider-content">
+
             <span>PENILAIAN UNIT</span>
+
             <h2>INPUT PENILAIAN KPI</h2>
+
             <p>
                 Input dokumen bukti KPI berdasarkan Sub Area dan Level Unit.
             </p>
+
         </div>
 
         <div class="kpi-divider-line"></div>
+
     </div>
 
     {{-- TABEL KPI --}}
     <section class="table-card">
+
         <div class="table-header">
+
             <div class="table-heading">
+
                 <div class="table-heading-icon">▤</div>
 
                 <div class="table-heading-text">
+
                     <h2>
                         LAMPIRAN PEDOMAN MATURITY LEVEL SUPPLY CHAIN MANAGEMENT (KPI)
                     </h2>
@@ -1460,12 +2130,18 @@
                     <p>
                         Pilih Sub Area KPI untuk melengkapi atau meninjau dokumen KPI.
                     </p>
+
                 </div>
+
             </div>
 
             <div class="table-header-right">
+
                 <aside class="total-score-box">
-                    <div class="total-score-label">TOTAL SCORE KPI</div>
+
+                    <div class="total-score-label">
+                        TOTAL SCORE KPI
+                    </div>
 
                     <div class="total-score-value">
                         {{ number_format($nilaiKpi, 2, ',', '.') }}
@@ -1474,33 +2150,42 @@
                     <div class="total-score-caption">
                         Indeks KPI
                     </div>
+
                 </aside>
+
             </div>
+
         </div>
 
         <div class="table-wrapper">
             @include('Unit.tabel_lampiran_kpi')
         </div>
+
     </section>
 
     {{-- RIWAYAT REKAP SEMESTER --}}
     <section class="semester-history">
+
         <div class="semester-history-header">
+
             <h2>RIWAYAT REKAP SEMESTER</h2>
 
             <p>
                 Pantau perbandingan nilai Maturity Level dan KPI serta perkembangan
                 capaian unit berdasarkan rekap semester yang telah disimpan Admin.
             </p>
+
         </div>
 
         <div class="semester-chart-grid">
 
             {{-- RADAR MATURITY LEVEL --}}
             <div class="semester-chart-card">
+
                 <h3>Spider Chart Maturity Level per Sub Area</h3>
 
                 @if ($radarMl->isNotEmpty())
+
                     <div class="semester-chart-container radar-container">
                         <canvas id="unitRadarML"></canvas>
                     </div>
@@ -1508,18 +2193,24 @@
                     <p class="semester-note">
                         Capaian nilai setiap Sub Area Maturity Level unit pada skala 0–5.
                     </p>
+
                 @else
+
                     <div class="chart-empty">
                         Data nilai Maturity Level per Sub Area belum tersedia.
                     </div>
+
                 @endif
+
             </div>
 
             {{-- RADAR KPI --}}
             <div class="semester-chart-card">
+
                 <h3>Spider Chart KPI per Sub Area</h3>
 
                 @if ($radarKpi->isNotEmpty())
+
                     <div class="semester-chart-container radar-container">
                         <canvas id="unitRadarKPI"></canvas>
                     </div>
@@ -1527,16 +2218,23 @@
                     <p class="semester-note">
                         Capaian nilai setiap Sub Area KPI unit pada skala 0–5.
                     </p>
+
                 @else
+
                     <div class="chart-empty">
                         Data nilai KPI per Sub Area belum tersedia.
                     </div>
+
                 @endif
+
             </div>
 
             {{-- PERBANDINGAN NILAI --}}
             <div class="semester-chart-card chart-wide">
-                <h3>Perbandingan Nilai Maturity Level dan KPI Saat Ini</h3>
+
+                <h3>
+                    Perbandingan Nilai Maturity Level dan KPI Saat Ini
+                </h3>
 
                 <div class="semester-chart-container">
                     <canvas id="chartPerbandinganSemester"></canvas>
@@ -1545,13 +2243,18 @@
                 <p class="semester-note">
                     Grafik menggunakan nilai berjalan pada dashboard Unit untuk periode yang dipilih.
                 </p>
+
             </div>
 
             {{-- GRAFIK PERTUMBUHAN --}}
             <div class="semester-chart-card chart-wide">
-                <h3>Grafik Pertumbuhan Rata-rata Nilai Semester</h3>
+
+                <h3>
+                    Grafik Pertumbuhan Rata-rata Nilai Semester
+                </h3>
 
                 @if ($riwayatSemester->isNotEmpty())
+
                     <div class="semester-chart-container">
                         <canvas id="chartTrenSemester"></canvas>
                     </div>
@@ -1559,8 +2262,11 @@
                     <p class="semester-note">
                         Nilai merupakan rata-rata ML dan KPI dari setiap rekap semester yang disimpan Admin.
                     </p>
+
                 @else
+
                     <div class="semester-empty">
+
                         <div class="semester-empty-icon">▤</div>
 
                         <strong>Data Pertumbuhan Belum Tersedia</strong>
@@ -1569,14 +2275,20 @@
                             Grafik pertumbuhan akan muncul setelah Admin menyimpan
                             rekap semester untuk unit ini.
                         </p>
+
                     </div>
+
                 @endif
+
             </div>
+
         </div>
 
         {{-- TABEL RIWAYAT --}}
         <div class="semester-table-wrapper">
+
             <table class="semester-table">
+
                 <thead>
                     <tr>
                         <th>No.</th>
@@ -1589,15 +2301,20 @@
                 </thead>
 
                 <tbody>
+
                     @forelse ($riwayatSemester as $index => $rekap)
+
                         @php
                             $rataRataSemester =
                                 ((float) $rekap->nilai_ml + (float) $rekap->nilai_kpi) / 2;
                         @endphp
 
                         <tr>
+
                             <td>{{ $index + 1 }}</td>
+
                             <td>{{ $rekap->tahun }}</td>
+
                             <td>Semester {{ $rekap->semester }}</td>
 
                             <td>
@@ -1611,18 +2328,27 @@
                             <td class="semester-average">
                                 {{ number_format($rataRataSemester, 2, ',', '.') }}
                             </td>
+
                         </tr>
+
                     @empty
+
                         <tr>
                             <td colspan="6" class="empty-table">
                                 Belum ada rekap semester yang disimpan Admin.
                             </td>
                         </tr>
+
                     @endforelse
+
                 </tbody>
+
             </table>
+
         </div>
+
     </section>
+
 </main>
 
 {{-- CHART JS --}}
@@ -1891,6 +2617,53 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+});
+</script>
+
+{{-- JAVASCRIPT DROPDOWN NOTIFIKASI --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const notificationToggle = document.getElementById('notificationToggle');
+    const notificationMenu = document.getElementById('notificationMenu');
+
+    if (!notificationToggle || !notificationMenu) {
+        return;
+    }
+
+    function openNotificationMenu() {
+        notificationMenu.hidden = false;
+        notificationToggle.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeNotificationMenu() {
+        notificationMenu.hidden = true;
+        notificationToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    notificationToggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+
+        if (notificationMenu.hidden) {
+            openNotificationMenu();
+        } else {
+            closeNotificationMenu();
+        }
+    });
+
+    notificationMenu.addEventListener('click', function (event) {
+        event.stopPropagation();
+    });
+
+    document.addEventListener('click', function () {
+        closeNotificationMenu();
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeNotificationMenu();
+        }
+    });
 });
 </script>
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\VerifikasiKpiController;
 use App\Http\Controllers\KpiAttachmentController;
 use App\Http\Controllers\KpiAssessmentController;
 use App\Http\Controllers\SemesterRecapController;
+use App\Http\Controllers\UnitNotificationController;
 
 use App\Models\SubArea;
 use App\Models\KpiSubArea;
@@ -501,6 +502,9 @@ Route::middleware(['auth', 'role:unit'])->group(function () {
         |--------------------------------------------------------------------------
         */
 
+        $notifikasiTerbaru = auth()->user()->notifications()->latest()->take(5)->get();
+        $jumlahNotifikasiBelumDibaca = auth()->user()->unreadNotifications()->count();
+
         return view('Unit.dashboardUnit', compact(
             'namaUnit',
             'daftarPeriode',
@@ -519,11 +523,21 @@ Route::middleware(['auth', 'role:unit'])->group(function () {
             'radarMl',
             'radarKpi',
             'nilaiMLSekarang',
-            'nilaiKPISekarang'
+            'nilaiKPISekarang',
+            'notifikasiTerbaru',
+            'jumlahNotifikasiBelumDibaca'
         ));
 
     })->name('dashboardUnit');
 
+
+    // NOTIFIKASI UNIT
+    Route::get('/unit/notifikasi', [UnitNotificationController::class, 'index'])
+        ->name('unit.notifications.index');
+    Route::post('/unit/notifikasi/{id}/read', [UnitNotificationController::class, 'markAsRead'])
+        ->name('unit.notifications.read');
+    Route::post('/unit/notifikasi/read-all', [UnitNotificationController::class, 'markAllAsRead'])
+        ->name('unit.notifications.readAll');
 
     /*
     |--------------------------------------------------------------------------
