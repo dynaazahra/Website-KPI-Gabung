@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\KpiAttachment;
 use App\Models\Unit;
-use Illuminate\Support\Facades\Storage;
+use App\Models\AssessmentPeriod;
+use App\Models\User;
+use App\Notifications\UnitActivityNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class VerifikasiKpiController extends Controller
 {
@@ -18,11 +21,39 @@ class VerifikasiKpiController extends Controller
 
         return redirect()->route('verifikasiMLUnit', [
             'unit_id' => $unit->id,
+            'periode' => request('periode'),
         ]);
     }
 
     /**
-     * Memperbarui status verifikasi dokumen KPI.
+     * Mengambil lampiran KPI yang akan diverifikasi.
+     * Membatasi akses berdasarkan unit dan periode jika dikirim.
+     */
+    private function getLampiran(Request $request, $id): KpiAttachment
+    {
+        $query = KpiAttachment::whereHas('unit', function ($query) {
+            $query->where('aktif', true);
+        })->whereKey($id);
+
+        // Pembatasan unit jika unit_id dikirim dari form Admin.
+        if ($request->filled('unit_id')) {
+            $query->where('unit_id', $request->input('unit_id'));
+        }
+
+        // Pembatasan periode jika periode dikirim dari form Admin.
+        $periodId = $request->input('periode')
+            ?? $request->input('assessment_period_id');
+
+        if ($periodId) {
+            $query->where('assessment_period_id', $periodId);
+        }
+
+        return $query->firstOrFail();
+    }
+
+    /**
+     * Memperbarui status verifikasi dokumen KPI
+     * sekaligus mengirim notifikasi kepada Unit.
      */
     public function updateStatus(Request $request, $id)
     {
@@ -31,14 +62,25 @@ class VerifikasiKpiController extends Controller
                 'required',
                 'in:sesuai,tidak_sesuai',
             ],
+            'unit_id' => [
+                'nullable',
+                'integer',
+                'exists:units,id',
+            ],
+            'periode' => [
+                'nullable',
+                'integer',
+                'exists:assessment_periods,id',
+            ],
+            'assessment_period_id' => [
+                'nullable',
+                'integer',
+                'exists:assessment_periods,id',
+            ],
         ]);
 
-        // Mengambil lampiran KPI berdasarkan ID lampiran.
-        $lampiran = KpiAttachment::whereHas('unit', function ($query) {
-            $query->where('aktif', true);
-        })->findOrFail($id);
+        $lampiran = $this->getLampiran($request, $id);
 
-        // Dokumen harus tersedia sebelum diverifikasi.
         if (empty($lampiran->file_path)) {
             return back()->with(
                 'error',
@@ -46,10 +88,70 @@ class VerifikasiKpiController extends Controller
             );
         }
 
+        if (!Storage::disk('public')->exists($lampiran->file_path)) {
+            return back()->with(
+                'error',
+                'File dokumen KPI tidak ditemukan.'
+            );
+        }
+
+        $statusSebelumnya = $lampiran->status_verifikasi;
+        $statusBaru = $validated['status_verifikasi'];
+
         // Memperbarui status verifikasi.
         $lampiran->update([
-            'status_verifikasi' => $validated['status_verifikasi'],
+            'status_verifikasi' => $statusBaru,
         ]);
+
+        // Notifikasi hanya dikirim jika status benar-benar berubah.
+        if ($statusSebelumnya !== $statusBaru) {
+
+            $unit = Unit::where('aktif', true)
+                ->findOrFail($lampiran->unit_id);
+
+            $periode = $lampiran->assessment_period_id
+                ? AssessmentPeriod::find($lampiran->assessment_period_id)
+                : null;
+
+            $namaPeriode = $periode?->nama_periode
+                ?? 'periode penilaian';
+
+            $isSesuai = $statusBaru === 'sesuai';
+
+            // Mengarahkan Unit ke halaman penilaian KPI terkait.
+            $url = route('Unit.penilaianKpi', [
+                'id' => $lampiran->kpi_sub_area_id,
+                'periode' => $lampiran->assessment_period_id,
+            ]) . '#kriteria-' . $lampiran->kpi_assessment_criterion_unit_id;
+
+            $payload = [
+                'title' => $isSesuai
+                    ? 'Laporan KPI Diterima'
+                    : 'Laporan KPI Memerlukan Revisi',
+
+                'message' => $isSesuai
+                    ? "Dokumen KPI telah dinyatakan sesuai oleh Admin untuk periode {$namaPeriode}."
+                    : "Dokumen KPI perlu diperbaiki. Silakan periksa catatan Admin dan unggah kembali dokumen revisi untuk periode {$namaPeriode}.",
+
+                'type' => $isSesuai ? 'approved' : 'revision',
+                'category' => 'kpi',
+                'assessment_period_id' => $lampiran->assessment_period_id,
+                'period_name' => $namaPeriode,
+                'kpi_sub_area_id' => $lampiran->kpi_sub_area_id,
+                'kpi_assessment_criterion_unit_id' => $lampiran->kpi_assessment_criterion_unit_id,
+                'url' => $url,
+            ];
+
+            // Mengirim notifikasi kepada seluruh akun Unit terkait.
+            User::where('role', 'unit')
+                ->where('unit_id', $unit->id)
+                ->get()
+                ->each(function ($user) use ($payload) {
+                    $user->notify(
+                        new UnitActivityNotification($payload)
+                    );
+                });
+        }
 
         return back()->with(
             'success',
@@ -68,14 +170,25 @@ class VerifikasiKpiController extends Controller
                 'string',
                 'max:5000',
             ],
+            'unit_id' => [
+                'nullable',
+                'integer',
+                'exists:units,id',
+            ],
+            'periode' => [
+                'nullable',
+                'integer',
+                'exists:assessment_periods,id',
+            ],
+            'assessment_period_id' => [
+                'nullable',
+                'integer',
+                'exists:assessment_periods,id',
+            ],
         ]);
 
-        // Mengambil lampiran KPI berdasarkan ID lampiran.
-        $lampiran = KpiAttachment::whereHas('unit', function ($query) {
-            $query->where('aktif', true);
-        })->findOrFail($id);
+        $lampiran = $this->getLampiran($request, $id);
 
-        // Catatan hanya dapat disimpan jika dokumen tersedia.
         if (empty($lampiran->file_path)) {
             return back()->with(
                 'error',
@@ -83,7 +196,6 @@ class VerifikasiKpiController extends Controller
             );
         }
 
-        // Menyimpan catatan Admin.
         $lampiran->update([
             'catatan_admin' => $validated['catatan_admin'] ?? null,
         ]);
@@ -94,19 +206,43 @@ class VerifikasiKpiController extends Controller
         );
     }
 
-    public function download($id)
-{
-    $lampiran = KpiAttachment::whereHas('unit', function ($query) {
-        $query->where('aktif', true);
-    })->findOrFail($id);
+    /**
+     * Download dokumen KPI.
+     */
+    public function download(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'unit_id' => [
+                'nullable',
+                'integer',
+                'exists:units,id',
+            ],
+            'periode' => [
+                'nullable',
+                'integer',
+                'exists:assessment_periods,id',
+            ],
+            'assessment_period_id' => [
+                'nullable',
+                'integer',
+                'exists:assessment_periods,id',
+            ],
+        ]);
 
-    if (
-        empty($lampiran->file_path) ||
-        !Storage::disk('public')->exists($lampiran->file_path)
-    ) {
-        return back()->with('error', 'File dokumen KPI tidak ditemukan.');
+        $lampiran = $this->getLampiran($request, $id);
+
+        if (
+            empty($lampiran->file_path) ||
+            !Storage::disk('public')->exists($lampiran->file_path)
+        ) {
+            return back()->with(
+                'error',
+                'File dokumen KPI tidak ditemukan.'
+            );
+        }
+
+        return Storage::disk('public')->download(
+            $lampiran->file_path
+        );
     }
-
-    return Storage::disk('public')->download($lampiran->file_path);
-}
 }

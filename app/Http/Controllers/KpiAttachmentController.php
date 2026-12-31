@@ -5,23 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\AssessmentPeriod;
 use App\Models\KpiAttachment;
 use App\Models\KpiAssessmentCriterionUnit;
+use App\Models\User;
+use App\Notifications\UnitActivityNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class KpiAttachmentController extends Controller
 {
     /**
      * Memastikan pengguna merupakan akun Unit.
      */
-    private function getUnitUser()
+    private function getUnitUser(): User
     {
         $user = Auth::user();
 
         abort_unless(
-            $user && $user->role === 'unit' && $user->unit_id,
+            $user instanceof User
+                && $user->role === 'unit'
+                && $user->unit_id,
             403,
             'Akses ditolak.'
         );
@@ -59,7 +64,7 @@ class KpiAttachmentController extends Controller
     }
 
     /**
-     * Upload dokumen baru atau revisi dokumen yang ditolak.
+     * Upload dokumen baru atau mengirim ulang dokumen revisi.
      */
     public function store(Request $request, $subAreaId, $criterionId)
     {
@@ -81,26 +86,35 @@ class KpiAttachmentController extends Controller
             'file.mimes' => 'Format file tidak didukung.',
         ]);
 
-        // Pastikan kriteria milik sub-area yang dipilih.
+        // Pastikan kriteria merupakan bagian dari sub-area yang dipilih.
         $criterion = KpiAssessmentCriterionUnit::query()
             ->where('kpi_sub_area_id', $subAreaId)
             ->findOrFail($criterionId);
 
-        // Cari dokumen khusus unit, kriteria, dan periode.
+        // Cari dokumen berdasarkan unit, kriteria, dan periode.
         $old = KpiAttachment::query()
             ->where('unit_id', $user->unit_id)
-            ->where('kpi_assessment_criterion_unit_id', $criterion->id)
+            ->where(
+                'kpi_assessment_criterion_unit_id',
+                $criterion->id
+            )
             ->where('assessment_period_id', $periode->id)
             ->first();
 
-        // Hanya dokumen yang ditolak yang boleh direvisi.
-        if ($old && !empty($old->file_path)) {
-            if ($old->status_verifikasi !== 'tidak_sesuai') {
-                return back()->with(
-                    'error',
-                    'Dokumen hanya dapat diganti setelah dinyatakan tidak sesuai oleh admin.'
-                );
-            }
+        // Tentukan jenis notifikasi berdasarkan status sebelumnya.
+        $isResubmission = $old
+            && $old->status_verifikasi === 'tidak_sesuai';
+
+        // Dokumen hanya boleh diganti setelah diminta revisi.
+        if (
+            $old
+            && !empty($old->file_path)
+            && !$isResubmission
+        ) {
+            return back()->with(
+                'error',
+                'Dokumen hanya dapat diganti setelah dinyatakan tidak sesuai oleh Admin.'
+            );
         }
 
         $file = $request->file('file');
@@ -155,15 +169,14 @@ class KpiAttachmentController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                // Pemeriksaan ulang untuk mencegah perubahan
-                // dokumen yang sudah disetujui atau masih menunggu.
+                // Pemeriksaan ulang sebelum mengganti dokumen.
                 if (
                     $existing
                     && !empty($existing->file_path)
                     && $existing->status_verifikasi !== 'tidak_sesuai'
                 ) {
-                    throw new \RuntimeException(
-                        'Dokumen hanya dapat diganti setelah dinyatakan tidak sesuai oleh admin.'
+                    throw new RuntimeException(
+                        'Dokumen hanya dapat diganti setelah dinyatakan tidak sesuai oleh Admin.'
                     );
                 }
 
@@ -182,22 +195,63 @@ class KpiAttachmentController extends Controller
                 );
             });
         } catch (\Throwable $e) {
-            // File baru dibersihkan jika penyimpanan database gagal.
+            // Hapus file baru jika transaksi database gagal.
             Storage::disk('public')->delete($path);
 
-            if ($e instanceof \RuntimeException) {
-                return back()->with(
-                    'error',
-                    $e->getMessage()
-                );
+            if ($e instanceof RuntimeException) {
+                return back()->with('error', $e->getMessage());
             }
 
             throw $e;
         }
 
-        // File lama dihapus setelah file baru berhasil disimpan.
+        // Hapus file lama setelah transaksi berhasil.
         if ($oldPath && $oldPath !== $path) {
             Storage::disk('public')->delete($oldPath);
+        }
+
+        // Tentukan isi notifikasi.
+        $notificationType = $isResubmission
+            ? 'resubmitted'
+            : 'submitted';
+
+        $title = $isResubmission
+            ? 'Revisi Lampiran KPI Berhasil Dikirim'
+            : 'Lampiran KPI Berhasil Diunggah';
+
+        $message = $isResubmission
+            ? 'Dokumen revisi KPI periode '
+                . $periode->nama_periode
+                . ' berhasil dikirim ulang dan sedang menunggu verifikasi Admin.'
+            : 'Lampiran KPI periode '
+                . $periode->nama_periode
+                . ' berhasil diunggah dan sedang menunggu verifikasi Admin.';
+
+        // Arahkan pengguna langsung ke halaman penilaian KPI
+        // pada periode yang sesuai.
+        $notificationUrl = route('Unit.penilaianKpi', [
+            'id' => $subAreaId,
+            'periode' => $periode->id,
+        ]);
+
+        // Kirim notifikasi kepada akun Unit terkait.
+        $usersUnit = User::query()
+            ->where('unit_id', $user->unit_id)
+            ->where('role', 'unit')
+            ->get();
+
+        foreach ($usersUnit as $unitUser) {
+            $unitUser->notify(
+                new UnitActivityNotification([
+                    'title' => $title,
+                    'message' => $message,
+                    'type' => $notificationType,
+                    'category' => 'kpi',
+                    'assessment_period_id' => $periode->id,
+                    'period_name' => $periode->nama_periode,
+                    'url' => $notificationUrl,
+                ])
+            );
         }
 
         return back()->with(
@@ -240,18 +294,15 @@ class KpiAttachmentController extends Controller
         if ($attachment->status_verifikasi !== 'tidak_sesuai') {
             return back()->with(
                 'error',
-                'Dokumen hanya dapat dihapus setelah dinyatakan tidak sesuai oleh admin.'
+                'Dokumen hanya dapat dihapus setelah dinyatakan tidak sesuai oleh Admin.'
             );
         }
 
         $filePath = $attachment->file_path;
 
-        // Hapus record lampiran sesuai perilaku controller sebelumnya.
         $attachment->delete();
 
-        if ($filePath) {
-            Storage::disk('public')->delete($filePath);
-        }
+        Storage::disk('public')->delete($filePath);
 
         return back()->with(
             'success',

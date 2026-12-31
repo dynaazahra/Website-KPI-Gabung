@@ -7,245 +7,191 @@ use App\Models\SubArea;
 use App\Models\Criterion;
 use App\Models\CriterionSubmission;
 use App\Models\MaturityLevel;
+use App\Models\User;
+use App\Notifications\UnitActivityNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
 
 class PenilaianLevelController extends Controller
 {
     /**
-     * Memastikan pengguna merupakan akun Unit.
+     * Mendapatkan user unit yang sedang login.
      */
-    private function getUnitUser()
+    private function getUnitUser(): User
     {
         $user = Auth::user();
 
         abort_unless(
             $user && $user->role === 'unit' && $user->unit_id,
             403,
-            'Akun tidak memiliki akses ke halaman ini.'
+            'Anda tidak memiliki akses ke halaman ini.'
         );
 
         return $user;
     }
 
     /**
-     * Memastikan Sub Area tersedia.
+     * Mendapatkan sub-area.
      */
-    private function getSubAreaUnit($id, $user): SubArea
+    private function getSubAreaUnit(int $id, User $user): SubArea
     {
-        abort_unless(
-            $user && $user->role === 'unit' && $user->unit_id,
-            403,
-            'Akun tidak memiliki akses ke halaman ini.'
-        );
-
         return SubArea::findOrFail($id);
     }
 
     /**
-     * Mengambil periode yang dipilih.
+     * Mendapatkan periode yang sedang dipilih.
      *
-     * Urutan fallback:
-     * 1. Periode dari parameter URL.
-     * 2. Periode triwulan yang aktif.
+     * Urutan:
+     * 1. Periode dari parameter periode.
+     * 2. Periode triwulan yang sedang aktif.
      * 3. Periode triwulan terbaru.
-     * 4. Arsip sebelum sistem triwulan.
+     * 4. Periode arsip.
      */
-    private function getSelectedPeriod(Request $request): ?AssessmentPeriod
+    private function getSelectedPeriod(Request $request): AssessmentPeriod
     {
-        $periodeId = $request->query('periode');
+        $periodeId = $request->query('periode')
+            ?? $request->input('periode')
+            ?? $request->query('assessment_period_id')
+            ?? $request->input('assessment_period_id');
 
-        if ($periodeId !== null && ctype_digit((string) $periodeId)) {
-            $period = AssessmentPeriod::find((int) $periodeId);
-
-            if ($period) {
-                return $period;
-            }
+        if ($periodeId) {
+            return AssessmentPeriod::findOrFail($periodeId);
         }
 
-        $activePeriod = AssessmentPeriod::query()
-            ->where('jenis', 'triwulan')
+        $periode = AssessmentPeriod::where('jenis', 'triwulan')
             ->where('status', 'aktif')
             ->orderByDesc('tahun')
             ->orderByDesc('triwulan')
             ->first();
 
-        if ($activePeriod) {
-            return $activePeriod;
+        if (!$periode) {
+            $periode = AssessmentPeriod::where('jenis', 'triwulan')
+                ->orderByDesc('tahun')
+                ->orderByDesc('triwulan')
+                ->first();
         }
 
-        $latestPeriod = AssessmentPeriod::query()
-            ->where('jenis', 'triwulan')
-            ->orderByDesc('tahun')
-            ->orderByDesc('triwulan')
-            ->first();
-
-        if ($latestPeriod) {
-            return $latestPeriod;
+        if (!$periode) {
+            $periode = AssessmentPeriod::where('jenis', 'arsip')
+                ->latest('id')
+                ->first();
         }
 
-        return AssessmentPeriod::query()
-            ->where('jenis', 'arsip')
-            ->first();
+        abort_if(!$periode, 404, 'Periode penilaian belum tersedia.');
+
+        return $periode;
     }
 
     /**
-     * Mengambil periode yang boleh digunakan untuk upload.
-     *
-     * Periode harus:
-     * - Dikirim melalui form.
-     * - Berjenis triwulan.
-     * - Berstatus aktif.
+     * Memastikan periode dapat digunakan untuk upload.
      */
     private function getWritablePeriod(Request $request): AssessmentPeriod
     {
-        $periodeId = $request->input('periode');
+        $periodeId = $request->input('periode')
+            ?? $request->input('assessment_period_id');
 
         abort_if(
-            $periodeId === null || !ctype_digit((string) $periodeId),
-            403,
-            'Periode penilaian tidak ditemukan. Silakan kembali ke dashboard.'
+            !$periodeId,
+            422,
+            'Periode penilaian tidak ditemukan. Silakan pilih periode terlebih dahulu.'
         );
 
-        $period = AssessmentPeriod::query()
-            ->where('id', (int) $periodeId)
-            ->where('jenis', 'triwulan')
-            ->where('status', 'aktif')
-            ->first();
+        $periode = AssessmentPeriod::findOrFail($periodeId);
 
-        abort_if(
-            !$period,
+        abort_unless(
+            $periode->jenis === 'triwulan' && $periode->status === 'aktif',
             403,
-            'Periode ini tidak aktif. Upload dan perubahan dokumen tidak diperbolehkan.'
+            'Upload hanya dapat dilakukan pada periode triwulan yang sedang aktif.'
         );
 
-        return $period;
+        return $periode;
     }
 
     /**
-     * Query submission berdasarkan unit dan periode.
+     * Query dokumen berdasarkan unit dan periode.
      */
     private function submissionQuery(int $unitId, int $periodeId)
     {
-        return CriterionSubmission::query()
-            ->where('unit_id', $unitId)
+        return CriterionSubmission::where('unit_id', $unitId)
             ->where('assessment_period_id', $periodeId);
     }
 
     /**
-     * Menghitung progres seluruh level pada satu Sub Area.
-     *
-     * Progres hanya dihitung berdasarkan unit dan periode
-     * yang sedang dipilih.
+     * Menghitung progres penilaian berdasarkan sub-area dan periode.
      */
     private function hitungProgres(
-        SubArea $subArea,
         int $unitId,
+        int $subAreaId,
         int $periodeId
     ): array {
-        $levels = MaturityLevel::query()
-            ->orderBy('level')
-            ->get();
+        $totalKriteria = Criterion::where('sub_area_id', $subAreaId)->count();
 
-        $criteria = Criterion::query()
-            ->where('sub_area_id', $subArea->id)
-            ->orderBy('urutan')
-            ->get()
-            ->groupBy('maturity_level_id');
-
-        $criterionIds = $criteria
-            ->flatten()
-            ->pluck('id');
-
-        $uploadedIds = $this->submissionQuery($unitId, $periodeId)
-            ->whereIn('criterion_id', $criterionIds)
+        $totalTerunggah = $this->submissionQuery($unitId, $periodeId)
+            ->whereHas('criterion', function ($query) use ($subAreaId) {
+                $query->where('sub_area_id', $subAreaId);
+            })
             ->whereNotNull('file_bukti')
-            ->where('file_bukti', '!=', '')
-            ->pluck('criterion_id')
-            ->unique()
-            ->all();
+            ->count();
 
-        $tabs = [];
-        $previousComplete = true;
-        $scoreML = 0;
+        $totalSesuai = $this->submissionQuery($unitId, $periodeId)
+            ->whereHas('criterion', function ($query) use ($subAreaId) {
+                $query->where('sub_area_id', $subAreaId);
+            })
+            ->whereNotNull('file_bukti')
+            ->where('status_verifikasi', 'sesuai')
+            ->count();
 
-        foreach ($levels as $level) {
-            $items = $criteria->get($level->id, collect());
+        $totalRevisi = $this->submissionQuery($unitId, $periodeId)
+            ->whereHas('criterion', function ($query) use ($subAreaId) {
+                $query->where('sub_area_id', $subAreaId);
+            })
+            ->whereNotNull('file_bukti')
+            ->where('status_verifikasi', 'tidak_sesuai')
+            ->count();
 
-            $total = $items->count();
-
-            $uploaded = $items->filter(
-                fn ($criterion) => in_array(
-                    $criterion->id,
-                    $uploadedIds
-                )
-            )->count();
-
-            $canAccess = $previousComplete;
-
-            $ratio = $total > 0
-                ? $uploaded / $total
-                : 0;
-
-            $value = $canAccess
-                ? ((int) $level->level - 1) + $ratio
-                : 0;
-
-            // Level tanpa kriteria tidak mengunci level berikutnya.
-            $complete = $total === 0 || $uploaded === $total;
-
-            $tabs[] = [
-                'id' => $level->id,
-                'level' => (int) $level->level,
-                'nama_level' => $level->nama_level,
-                'total' => $total,
-                'uploaded' => $uploaded,
-                'value' => $value,
-                'can_access' => $canAccess,
-                'complete' => $complete,
-                'criteria' => $items,
-            ];
-
-            if ($canAccess && $total > 0) {
-                $scoreML = $value;
-            }
-
-            $previousComplete = $previousComplete && $complete;
-        }
+        $persentase = $totalKriteria > 0
+            ? round(($totalTerunggah / $totalKriteria) * 100, 2)
+            : 0;
 
         return [
-            'tabs' => $tabs,
-            'score_ml' => round($scoreML, 2),
+            'totalKriteria' => $totalKriteria,
+            'totalTerunggah' => $totalTerunggah,
+            'totalSesuai' => $totalSesuai,
+            'totalRevisi' => $totalRevisi,
+            'persentase' => $persentase,
         ];
     }
 
     /**
-     * Memeriksa kelengkapan kriteria sebelumnya
-     * dalam level yang sama berdasarkan unit dan periode.
+     * Memeriksa apakah seluruh kriteria sebelumnya sudah diunggah.
      */
     private function kriteriaSebelumnyaLengkap(
-        SubArea $subArea,
         int $unitId,
+        int $subAreaId,
         int $periodeId,
         Criterion $criterion
     ): bool {
-        $previousCriteria = Criterion::query()
-            ->where('sub_area_id', $subArea->id)
+        $kriteriaSebelumnya = Criterion::where('sub_area_id', $subAreaId)
             ->where('maturity_level_id', $criterion->maturity_level_id)
-            ->where('urutan', '<', $criterion->urutan)
-            ->orderBy('urutan')
+            ->where('id', '<', $criterion->id)
+            ->orderBy('id')
             ->get();
 
-        foreach ($previousCriteria as $previousCriterion) {
-            $hasFile = $this->submissionQuery($unitId, $periodeId)
-                ->where('criterion_id', $previousCriterion->id)
+        if ($kriteriaSebelumnya->isEmpty()) {
+            return true;
+        }
+
+        foreach ($kriteriaSebelumnya as $item) {
+            $sudahUpload = $this->submissionQuery($unitId, $periodeId)
+                ->where('criterion_id', $item->id)
                 ->whereNotNull('file_bukti')
-                ->where('file_bukti', '!=', '')
                 ->exists();
 
-            if (!$hasFile) {
+            if (!$sudahUpload) {
                 return false;
             }
         }
@@ -254,564 +200,489 @@ class PenilaianLevelController extends Controller
     }
 
     /**
-     * Redirect ke halaman penilaian dengan mempertahankan
-     * Sub Area, level, dan periode.
+     * Redirect kembali ke halaman penilaian.
      */
     private function redirectPenilaian(
-        SubArea $subArea,
-        $level,
-        ?int $periodeId
+        int $subAreaId,
+        int $periodeId,
+        $level = null
     ) {
-        return redirect()->route('Unit.penilaian', [
-            'id' => $subArea->id,
-            'level' => $level,
+        $parameter = [
+            'id' => $subAreaId,
             'periode' => $periodeId,
-        ]);
+        ];
+
+        if ($level) {
+            $parameter['level'] = $level;
+        }
+
+        return redirect()->route('Unit.penilaian', $parameter);
     }
 
     /**
-     * Halaman penilaian maturity level.
+     * Menampilkan halaman penilaian maturity level.
      */
     public function show(Request $request, $id)
     {
         $user = $this->getUnitUser();
 
-        $subArea = $this->getSubAreaUnit($id, $user);
+        $subArea = $this->getSubAreaUnit((int) $id, $user);
 
-        $unitId = (int) $user->unit_id;
-
-        // Ambil periode yang sedang dipilih.
-        $selectedPeriod = $this->getSelectedPeriod($request);
-
-        abort_if(
-            !$selectedPeriod,
-            404,
-            'Periode penilaian belum tersedia.'
-        );
-
-        $periodeId = (int) $selectedPeriod->id;
+        $periode = $this->getSelectedPeriod($request);
+        $periodeId = $periode->id;
 
         $canUpload = (
-            $selectedPeriod->jenis === 'triwulan'
-            && $selectedPeriod->status === 'aktif'
+            $periode->jenis === 'triwulan'
+            && $periode->status === 'aktif'
         );
 
-        // Hitung progres berdasarkan periode yang dipilih.
+        $levels = MaturityLevel::orderBy('id')->get();
+
+        $selectedLevelId = $request->query('level');
+
+        $selectedLevel = $selectedLevelId
+            ? MaturityLevel::find($selectedLevelId)
+            : $levels->first();
+
+        if (!$selectedLevel && $levels->isNotEmpty()) {
+            $selectedLevel = $levels->first();
+        }
+
+        $subAreas = SubArea::orderBy('id')->get();
+
         $progress = $this->hitungProgres(
-            $subArea,
-            $unitId,
+            $user->unit_id,
+            $subArea->id,
             $periodeId
         );
 
-        $levelTabs = $progress['tabs'];
+        $kriteria = collect();
 
-        // Data sidebar seluruh Sub Area.
-        $subAreas = SubArea::query()
-            ->orderBy('urutan')
-            ->get()
-            ->map(function (SubArea $item) use ($unitId, $periodeId) {
-                $itemProgress = $this->hitungProgres(
-                    $item,
-                    $unitId,
-                    $periodeId
-                );
+        if ($selectedLevel) {
+            $kriteria = Criterion::where('sub_area_id', $subArea->id)
+                ->where('maturity_level_id', $selectedLevel->id)
+                ->orderBy('id')
+                ->get()
+                ->map(function ($criterion) use (
+                    $user,
+                    $periodeId,
+                    $canUpload,
+                    $subArea
+                ) {
+                    $submission = $this->submissionQuery(
+                        $user->unit_id,
+                        $periodeId
+                    )
+                        ->where('criterion_id', $criterion->id)
+                        ->first();
 
-                return [
-                    'id' => $item->id,
-                    'nama_sub_area' => $item->nama_sub_area,
-                    'score' => $itemProgress['score_ml'],
-                ];
-            });
+                    $fileExists = $submission
+                        && $submission->file_bukti
+                        && Storage::disk('public')->exists(
+                            $submission->file_bukti
+                        );
 
-        // Pilih level berdasarkan URL.
-        $requestedLevel = $request->query('level');
+                    $status = $submission?->status_verifikasi ?? 'belum_upload';
 
-        if ($requestedLevel !== null) {
-            $selectedLevel = collect($levelTabs)->firstWhere(
-                'level',
-                (int) $requestedLevel
-            );
+                    $isRevision = $status === 'tidak_sesuai';
 
-            if (!$selectedLevel) {
-                return $this->redirectPenilaian(
-                    $subArea,
-                    1,
-                    $periodeId
-                )->with(
-                    'error',
-                    'Level yang dipilih tidak ditemukan.'
-                );
-            }
-        } else {
-            // Pilih level pertama yang dapat diakses dan belum selesai.
-            $selectedLevel = collect($levelTabs)->first(
-                fn ($tab) => $tab['can_access'] && !$tab['complete']
-            );
+                    $isApproved = $status === 'sesuai';
 
-            // Jika semua level selesai, tampilkan level terakhir.
-            if (!$selectedLevel) {
-                $selectedLevel = collect($levelTabs)->last();
-            }
+                    $isWaiting = $status === 'menunggu';
+
+                    $previousComplete = $this->kriteriaSebelumnyaLengkap(
+                        $user->unit_id,
+                        $subArea->id,
+                        $periodeId,
+                        $criterion
+                    );
+
+                    $canUploadCriterion = (
+                        $canUpload
+                        && $previousComplete
+                        && !$isApproved
+                        && (!$isWaiting || !$fileExists)
+                    );
+
+                    $canEdit = (
+                        $canUpload
+                        && $isRevision
+                        && $fileExists
+                    );
+
+                    $canDelete = (
+                        $canUpload
+                        && $isRevision
+                        && $fileExists
+                    );
+
+                    $criterion->submission = $submission;
+                    $criterion->file_bukti = $submission?->file_bukti;
+                    $criterion->catatan_admin = $submission?->catatan_admin;
+                    $criterion->status_verifikasi = $status;
+                    $criterion->can_upload = $canUploadCriterion;
+                    $criterion->can_edit = $canEdit;
+                    $criterion->can_delete = $canDelete;
+                    $criterion->file_exists = $fileExists;
+                    $criterion->is_revision = $isRevision;
+                    $criterion->is_approved = $isApproved;
+                    $criterion->is_waiting = $isWaiting;
+
+                    return $criterion;
+                });
         }
 
-        abort_if(
-            !$selectedLevel,
-            404,
-            'Data level tidak ditemukan.'
-        );
+        $totalScore = $progress['totalKriteria'] > 0
+            ? round(
+                ($progress['totalSesuai'] / $progress['totalKriteria']) * 100,
+                2
+            )
+            : 0;
 
-        $levelModel = MaturityLevel::findOrFail(
-            $selectedLevel['id']
-        );
-
-        $levelCanAccess = (bool) $selectedLevel['can_access'];
-
-        // Ambil submission khusus unit, periode, dan level terpilih.
-        $criterionIds = $selectedLevel['criteria']->pluck('id');
-
-        $submissions = $this->submissionQuery($unitId, $periodeId)
-            ->whereIn('criterion_id', $criterionIds)
-            ->get()
-            ->keyBy('criterion_id');
-
-        $sequenceComplete = true;
-
-        $kriteria = $selectedLevel['criteria']
-            ->sortBy('urutan')
-            ->values()
-            ->map(function ($criterion) use (
-                $submissions,
-                &$sequenceComplete,
-                $levelCanAccess,
-                $canUpload
-            ) {
-                $submission = $submissions->get($criterion->id);
-
-                $hasFile = $submission
-                    && !empty($submission->file_bukti);
-
-                $statusVerifikasi = $hasFile
-                    ? $submission->status_verifikasi
-                    : null;
-
-                // Kriteria dapat diunggah jika:
-                // 1. Periode aktif.
-                // 2. Level dapat diakses.
-                // 3. Kriteria sebelumnya sudah memiliki dokumen.
-                // 4. Belum ada dokumen atau dokumen ditolak.
-                $isRejected = $statusVerifikasi === 'tidak_sesuai';
-
-                $canManageExisting = (
-                    $canUpload
-                    && $levelCanAccess
-                    && $hasFile
-                    && $isRejected
-                );
-
-                $canUploadCriterion = (
-                    $canUpload
-                    && $levelCanAccess
-                    && $sequenceComplete
-                    && (!$hasFile || $isRejected)
-                );
-
-                $canPreview = $hasFile;
-
-                // Kriteria berikutnya terbuka jika dokumen sebelumnya ada.
-                $sequenceComplete = $sequenceComplete && $hasFile;
-
-                return (object) [
-                    'id' => $criterion->id,
-                    'no' => $criterion->urutan,
-                    'nama_kriteria' => $criterion->nama_kriteria,
-                    'judul' => $criterion->nama_kriteria,
-                    'deskripsi' => $criterion->deskripsi,
-
-                    'status' => $canUploadCriterion
-                        ? 'terbuka'
-                        : 'terkunci',
-
-                    'can_upload' => $canUploadCriterion,
-                    'can_preview' => $canPreview,
-                    'can_edit' => $canManageExisting,
-                    'can_delete' => $canManageExisting,
-
-                    'indeks_dokumen' => $hasFile ? 1 : 0,
-
-                    'catatan' => $hasFile
-                        ? ($submission->catatan_admin ?? '')
-                        : '',
-
-                    'file' => $hasFile
-                        ? basename($submission->file_bukti)
-                        : null,
-
-                    'file_path' => $hasFile
-                        ? $submission->file_bukti
-                        : null,
-
-                    'status_verifikasi' => $statusVerifikasi,
-                ];
-            });
-
-        // Data penilaian untuk Blade.
-        $penilaian = (object) [
-            'sub_area' => $subArea->nama_sub_area,
-            'kode' => $subArea->kode_sub_area ?? '',
-            'deskripsi' => $subArea->deskripsi ?? '',
-            'score_ml' => $progress['score_ml'],
-            'nilai_level' => $selectedLevel['value'],
-            'jumlah_kriteria' => $selectedLevel['total'],
-            'jumlah_terunggah' => $selectedLevel['uploaded'],
+        return view('Unit.penilaianLevel', [
+            'user' => $user,
+            'subArea' => $subArea,
+            'subAreas' => $subAreas,
+            'levels' => $levels,
+            'selectedLevel' => $selectedLevel,
+            'selectedLevelId' => $selectedLevel?->id,
             'kriteria' => $kriteria,
-            'kriteria_level' => $kriteria,
-        ];
 
-        $namaUnit = $user->unit->nama_unit ?? 'Unit Pengguna';
+            'periode' => $periode,
+            'selectedPeriod' => $periode,
+            'periodeId' => $periodeId,
+            'daftarPeriode' => AssessmentPeriod::orderByDesc('tahun')
+                ->orderByDesc('triwulan')
+                ->get(),
 
-        // Data level untuk Blade.
-        $levels = collect($levelTabs)->map(function ($level) {
-            $level['jumlah_kriteria'] = $level['total'];
-            $level['jumlah_terunggah'] = $level['uploaded'];
+            'canUpload' => $canUpload,
 
-            return $level;
-        });
-
-        return view('Unit.penilaianLevel', compact(
-            'namaUnit',
-            'subAreas',
-            'penilaian',
-            'subArea',
-            'levels',
-            'levelTabs',
-            'selectedLevel',
-            'levelModel',
-            'selectedPeriod',
-            'periodeId',
-            'canUpload'
-        ));
+            'totalKriteria' => $progress['totalKriteria'],
+            'totalTerunggah' => $progress['totalTerunggah'],
+            'totalSesuai' => $progress['totalSesuai'],
+            'totalRevisi' => $progress['totalRevisi'],
+            'persentaseProgres' => $progress['persentase'],
+            'progress' => $progress,
+            'totalScore' => $totalScore,
+        ]);
     }
 
     /**
-     * Upload dokumen baru atau revisi dokumen yang ditolak.
+     * Upload bukti atau mengirimkan revisi dokumen maturity level.
      */
-    public function upload(Request $request, $id, $kriteria)
-    {
+    public function upload(
+        Request $request,
+        $id,
+        $kriteria
+    ) {
         $user = $this->getUnitUser();
 
-        $subArea = $this->getSubAreaUnit($id, $user);
+        $subArea = $this->getSubAreaUnit((int) $id, $user);
 
-        $unitId = (int) $user->unit_id;
+        $periode = $this->getWritablePeriod($request);
 
-        // Pastikan periode yang dikirim benar-benar aktif.
-        $period = $this->getWritablePeriod($request);
-
-        $periodeId = (int) $period->id;
-
-        // Pastikan kriteria milik Sub Area yang dipilih.
-        $criterion = Criterion::query()
-            ->where('sub_area_id', $subArea->id)
-            ->where('id', $kriteria)
-            ->firstOrFail();
-
-        $level = MaturityLevel::findOrFail(
-            $criterion->maturity_level_id
-        );
-
-        // Hitung progres pada periode yang sama.
-        $progress = $this->hitungProgres(
-            $subArea,
-            $unitId,
-            $periodeId
-        );
-
-        $levelProgress = collect($progress['tabs'])->firstWhere(
-            'id',
-            $level->id
-        );
-
-        if (!$levelProgress || !$levelProgress['can_access']) {
-            return $this->redirectPenilaian(
-                $subArea,
-                $level->level,
-                $periodeId
-            )->with(
-                'error',
-                'Level masih terkunci. Lengkapi seluruh dokumen pada level sebelumnya terlebih dahulu.'
-            );
-        }
-
-        // Cari submission hanya pada unit dan periode ini.
-        $submission = $this->submissionQuery($unitId, $periodeId)
-            ->where('criterion_id', $criterion->id)
-            ->first();
-
-        $hasExistingFile = $submission
-            && !empty($submission->file_bukti);
-
-        // Dokumen yang sudah disetujui atau masih menunggu
-        // tidak boleh diganti oleh Unit.
-        if ($hasExistingFile) {
-            if ($submission->status_verifikasi === 'sesuai') {
-                return $this->redirectPenilaian(
-                    $subArea,
-                    $level->level,
-                    $periodeId
-                )->with(
-                    'error',
-                    'Dokumen yang sudah disetujui tidak dapat diganti.'
-                );
-            }
-
-            if ($submission->status_verifikasi !== 'tidak_sesuai') {
-                return $this->redirectPenilaian(
-                    $subArea,
-                    $level->level,
-                    $periodeId
-                )->with(
-                    'error',
-                    'Dokumen sedang menunggu verifikasi dan belum dapat diganti.'
-                );
-            }
-        }
-
-        // Periksa urutan kriteria untuk dokumen baru.
-        if (
-            !$hasExistingFile
-            && !$this->kriteriaSebelumnyaLengkap(
-                $subArea,
-                $unitId,
-                $periodeId,
-                $criterion
-            )
-        ) {
-            return $this->redirectPenilaian(
-                $subArea,
-                $level->level,
-                $periodeId
-            )->with(
-                'error',
-                'Unggah dokumen kriteria sebelumnya terlebih dahulu.'
-            );
-        }
-
-        // Validasi file maksimal 50 MB.
-        $request->validate([
+        $validated = $request->validate([
             'file_bukti' => [
                 'required',
                 'file',
                 'mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
                 'max:51200',
             ],
+            'periode' => ['required', 'exists:assessment_periods,id'],
         ], [
-            'file_bukti.required' => 'Pilih dokumen terlebih dahulu.',
+            'file_bukti.required' => 'Silakan pilih file bukti terlebih dahulu.',
             'file_bukti.file' => 'File yang diunggah tidak valid.',
-            'file_bukti.mimes' => 'Format file tidak didukung. Gunakan PDF, Word, Excel, JPG, JPEG, atau PNG.',
+            'file_bukti.mimes' => 'Format file harus PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, atau PNG.',
             'file_bukti.max' => 'Ukuran file maksimal 50 MB.',
         ]);
 
-        $file = $request->file('file_bukti');
+        $criterion = Criterion::where('id', $kriteria)
+            ->where('sub_area_id', $subArea->id)
+            ->firstOrFail();
 
-        // Bersihkan nama file.
-        $originalName = basename($file->getClientOriginalName());
+        $existingSubmission = $this->submissionQuery(
+            $user->unit_id,
+            $periode->id
+        )
+            ->where('criterion_id', $criterion->id)
+            ->first();
 
-        $originalName = preg_replace(
-            '/[^A-Za-z0-9._ -]/u',
-            '_',
-            $originalName
-        );
-
-        $originalName = trim($originalName);
-
-        if (
-            $originalName === ''
-            || $originalName === '.'
-            || $originalName === '..'
-        ) {
-            $originalName = 'dokumen.' . $file->getClientOriginalExtension();
-        }
-
-        // Folder dipisahkan berdasarkan unit dan periode.
-        $folder = 'bukti-kriteria/' . $unitId . '/' . $periodeId;
-
-        $name = pathinfo($originalName, PATHINFO_FILENAME);
-        $extension = pathinfo($originalName, PATHINFO_EXTENSION);
-
-        $fileName = $originalName;
-        $counter = 1;
-
-        while (Storage::disk('public')->exists($folder . '/' . $fileName)) {
-            $fileName = $name . ' (' . $counter . ')';
-
-            if ($extension !== '') {
-                $fileName .= '.' . $extension;
+        if ($existingSubmission) {
+            if ($existingSubmission->status_verifikasi === 'sesuai') {
+                return $this->redirectPenilaian(
+                    $subArea->id,
+                    $periode->id,
+                    $criterion->maturity_level_id
+                )->with(
+                    'error',
+                    'Dokumen yang sudah dinyatakan sesuai tidak dapat diganti.'
+                );
             }
 
-            $counter++;
+            if (
+                $existingSubmission->status_verifikasi === 'menunggu'
+                && $existingSubmission->file_bukti
+            ) {
+                return $this->redirectPenilaian(
+                    $subArea->id,
+                    $periode->id,
+                    $criterion->maturity_level_id
+                )->with(
+                    'error',
+                    'Dokumen sedang menunggu verifikasi admin.'
+                );
+            }
         }
 
-        // Simpan file baru.
-        $path = $file->storeAs(
-            $folder,
+        $previousComplete = $this->kriteriaSebelumnyaLengkap(
+            $user->unit_id,
+            $subArea->id,
+            $periode->id,
+            $criterion
+        );
+
+        if (!$previousComplete) {
+            return $this->redirectPenilaian(
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
+            )->with(
+                'error',
+                'Silakan unggah bukti kriteria sebelumnya terlebih dahulu.'
+            );
+        }
+
+        $oldFile = $existingSubmission?->file_bukti;
+
+        $isResubmission = (
+            $existingSubmission
+            && $existingSubmission->status_verifikasi === 'tidak_sesuai'
+            && $oldFile
+        );
+
+        $uploadedFile = $request->file('file_bukti');
+
+        $extension = $uploadedFile->getClientOriginalExtension();
+
+        $fileName = Str::uuid() . '.' . $extension;
+
+        $directory = 'bukti-kriteria/'
+            . $user->unit_id . '/'
+            . $periode->id;
+
+        $newFilePath = $uploadedFile->storeAs(
+            $directory,
             $fileName,
             'public'
         );
 
-        if (!$path) {
+        if (!$newFilePath) {
             return $this->redirectPenilaian(
-                $subArea,
-                $level->level,
-                $periodeId
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
+            )->with('error', 'File gagal disimpan. Silakan coba kembali.');
+        }
+
+        try {
+            DB::transaction(function () use (
+                $user,
+                $periode,
+                $criterion,
+                $newFilePath
+            ) {
+                $submission = CriterionSubmission::where('unit_id', $user->unit_id)
+                    ->where('criterion_id', $criterion->id)
+                    ->where('assessment_period_id', $periode->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$submission) {
+                    $submission = new CriterionSubmission();
+                    $submission->unit_id = $user->unit_id;
+                    $submission->criterion_id = $criterion->id;
+                    $submission->assessment_period_id = $periode->id;
+                }
+
+                $submission->file_bukti = $newFilePath;
+                $submission->status_verifikasi = 'menunggu';
+                $submission->catatan_admin = null;
+                $submission->save();
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($newFilePath);
+
+            report($e);
+
+            return $this->redirectPenilaian(
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
             )->with(
                 'error',
-                'File gagal disimpan. Silakan coba kembali.'
+                'Terjadi kesalahan saat menyimpan data. Silakan coba kembali.'
             );
         }
 
-        $oldPath = $hasExistingFile
-            ? $submission->file_bukti
-            : null;
-
-        try {
-            // Simpan dengan kunci unit + kriteria + periode.
-            DB::transaction(function () use (
-                $unitId,
-                $periodeId,
-                $criterion,
-                $path
-            ) {
-                CriterionSubmission::updateOrCreate(
-                    [
-                        'unit_id' => $unitId,
-                        'criterion_id' => $criterion->id,
-                        'assessment_period_id' => $periodeId,
-                    ],
-                    [
-                        'file_bukti' => $path,
-                        'status_verifikasi' => 'menunggu',
-                        'catatan_admin' => null,
-                    ]
-                );
-            });
-        } catch (\Throwable $e) {
-            // Jika penyimpanan database gagal, hapus file baru.
-            Storage::disk('public')->delete($path);
-
-            throw $e;
+        /*
+         * Hapus file sebelumnya setelah penyimpanan data berhasil.
+         */
+        if (
+            $oldFile
+            && $oldFile !== $newFilePath
+            && Storage::disk('public')->exists($oldFile)
+        ) {
+            Storage::disk('public')->delete($oldFile);
         }
 
-        // File lama baru dihapus setelah database berhasil diperbarui.
-        if ($oldPath && $oldPath !== $path) {
-            Storage::disk('public')->delete($oldPath);
+        /*
+         * Kirim notifikasi kepada seluruh pengguna pada unit terkait.
+         */
+        try {
+            $unitUsers = User::where('role', 'unit')
+                ->where('unit_id', $user->unit_id)
+                ->get();
+
+            $url = route('Unit.penilaian', [
+                'id' => $subArea->id,
+                'level' => $criterion->maturity_level_id,
+                'periode' => $periode->id,
+            ]) . '#kriteria-' . $criterion->id;
+
+            $payload = [
+                'title' => $isResubmission
+                    ? 'Revisi Maturity Level Berhasil Dikirim'
+                    : 'Bukti Maturity Level Berhasil Diunggah',
+
+                'message' => $isResubmission
+                    ? 'Revisi bukti penilaian berhasil dikirim dan sedang menunggu verifikasi admin pada periode ' . $periode->nama_periode . '.'
+                    : 'Bukti penilaian Maturity Level berhasil diunggah dan sedang menunggu verifikasi admin pada periode ' . $periode->nama_periode . '.',
+
+                'type' => $isResubmission ? 'resubmitted' : 'submitted',
+                'category' => 'maturity_level',
+
+                'assessment_period_id' => $periode->id,
+                'period_name' => $periode->nama_periode,
+
+                'sub_area_id' => $subArea->id,
+                'criterion_id' => $criterion->id,
+                'level' => $criterion->maturity_level_id,
+
+                'url' => $url,
+            ];
+
+            foreach ($unitUsers as $unitUser) {
+                $unitUser->notify(
+                    new UnitActivityNotification($payload)
+                );
+            }
+        } catch (Throwable $e) {
+            /*
+             * Kegagalan notifikasi tidak membatalkan upload dokumen.
+             */
+            report($e);
         }
 
         return $this->redirectPenilaian(
-            $subArea,
-            $level->level,
-            $periodeId
+            $subArea->id,
+            $periode->id,
+            $criterion->maturity_level_id
         )->with(
             'success',
-            'Dokumen berhasil diunggah.'
+            $isResubmission
+                ? 'Revisi bukti berhasil dikirim dan menunggu verifikasi admin.'
+                : 'Bukti penilaian berhasil diunggah dan menunggu verifikasi admin.'
         );
     }
 
     /**
-     * Menghapus lampiran yang ditolak.
-     *
-     * Data submission tetap disimpan agar riwayat periode
-     * tidak terhapus.
+     * Menghapus dokumen yang diminta untuk direvisi.
      */
-    public function hapus(Request $request, $id, $kriteria)
-    {
+    public function hapus(
+        Request $request,
+        $id,
+        $kriteria
+    ) {
         $user = $this->getUnitUser();
 
-        $subArea = $this->getSubAreaUnit($id, $user);
+        $subArea = $this->getSubAreaUnit((int) $id, $user);
 
-        $unitId = (int) $user->unit_id;
+        $periode = $this->getWritablePeriod($request);
 
-        // Penghapusan hanya boleh dilakukan pada periode aktif.
-        $period = $this->getWritablePeriod($request);
-
-        $periodeId = (int) $period->id;
-
-        $criterion = Criterion::query()
+        $criterion = Criterion::where('id', $kriteria)
             ->where('sub_area_id', $subArea->id)
-            ->where('id', $kriteria)
             ->firstOrFail();
 
-        $level = MaturityLevel::findOrFail(
-            $criterion->maturity_level_id
-        );
-
-        $progress = $this->hitungProgres(
-            $subArea,
-            $unitId,
-            $periodeId
-        );
-
-        $levelProgress = collect($progress['tabs'])->firstWhere(
-            'id',
-            $level->id
-        );
-
-        if (!$levelProgress || !$levelProgress['can_access']) {
-            return $this->redirectPenilaian(
-                $subArea,
-                $level->level,
-                $periodeId
-            )->with(
-                'error',
-                'Level masih terkunci. Lengkapi level sebelumnya terlebih dahulu.'
-            );
-        }
-
-        // Cari submission khusus unit, kriteria, dan periode.
-        $submission = $this->submissionQuery($unitId, $periodeId)
+        $submission = $this->submissionQuery(
+            $user->unit_id,
+            $periode->id
+        )
             ->where('criterion_id', $criterion->id)
             ->first();
 
-        if (!$submission || empty($submission->file_bukti)) {
+        if (!$submission || !$submission->file_bukti) {
             return $this->redirectPenilaian(
-                $subArea,
-                $level->level,
-                $periodeId
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
+            )->with('error', 'Dokumen bukti tidak ditemukan.');
+        }
+
+        if ($submission->status_verifikasi === 'sesuai') {
+            return $this->redirectPenilaian(
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
             )->with(
                 'error',
-                'Dokumen tidak ditemukan.'
+                'Dokumen yang sudah dinyatakan sesuai tidak dapat dihapus.'
             );
         }
 
-        // Hanya dokumen yang ditolak yang boleh dihapus.
         if ($submission->status_verifikasi !== 'tidak_sesuai') {
             return $this->redirectPenilaian(
-                $subArea,
-                $level->level,
-                $periodeId
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
             )->with(
                 'error',
-                'Hanya dokumen yang berstatus tidak sesuai yang dapat dihapus atau direvisi.'
+                'Dokumen hanya dapat dihapus apabila diminta untuk direvisi oleh admin.'
             );
         }
 
-        $oldPath = $submission->file_bukti;
+        $oldFile = $submission->file_bukti;
 
-        // Kosongkan lampiran tanpa menghapus data submission.
-        $submission->update([
-            'file_bukti' => null,
-            'status_verifikasi' => 'menunggu',
-            'catatan_admin' => null,
-        ]);
+        try {
+            DB::transaction(function () use ($submission) {
+                $submission->file_bukti = null;
+                $submission->status_verifikasi = 'menunggu';
+                $submission->catatan_admin = null;
+                $submission->save();
+            });
 
-        // Hapus file fisik setelah database berhasil diperbarui.
-        Storage::disk('public')->delete($oldPath);
+            if (Storage::disk('public')->exists($oldFile)) {
+                Storage::disk('public')->delete($oldFile);
+            }
+        } catch (Throwable $e) {
+            report($e);
+
+            return $this->redirectPenilaian(
+                $subArea->id,
+                $periode->id,
+                $criterion->maturity_level_id
+            )->with(
+                'error',
+                'Terjadi kesalahan saat menghapus dokumen.'
+            );
+        }
 
         return $this->redirectPenilaian(
-            $subArea,
-            $level->level,
-            $periodeId
+            $subArea->id,
+            $periode->id,
+            $criterion->maturity_level_id
         )->with(
             'success',
-            'Dokumen berhasil dihapus.'
+            'Dokumen berhasil dihapus. Silakan unggah kembali dokumen revisi.'
         );
     }
 }
