@@ -511,7 +511,7 @@
 
                                 <p class="text-xs text-gray-400 mt-2">
                                     Format PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG.
-                                    Maksimal 50 MB.
+                                    Maksimal 10 MB.
                                 </p>
 
                             </form>
@@ -628,7 +628,7 @@
 
             <p class="text-xs text-gray-500 mt-3">
                 Format yang diperbolehkan: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG.
-                Maksimal ukuran file 50 MB.
+                Maksimal ukuran file 10 MB.
             </p>
 
         </div>
@@ -707,7 +707,7 @@
 
 {{-- JAVASCRIPT --}}
 <script>
-    const MAX_FILE_SIZE = 50 * 1024 * 1024;
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     const ALLOWED_EXTENSIONS = [
         'pdf', 'doc', 'docx', 'xls', 'xlsx',
@@ -863,7 +863,7 @@
             }
 
             if (file.size > MAX_FILE_SIZE) {
-                alert('Ukuran file melebihi batas maksimal 50 MB.');
+                alert('Ukuran file melebihi batas maksimal 10 MB.');
                 this.value = '';
                 selectedUploadForm = null;
                 return;
@@ -970,7 +970,7 @@
             }
 
             if (file.size > MAX_FILE_SIZE) {
-                alert('Ukuran file maksimal adalah 50 MB.');
+                alert('Ukuran file maksimal adalah 10 MB.');
                 return;
             }
 

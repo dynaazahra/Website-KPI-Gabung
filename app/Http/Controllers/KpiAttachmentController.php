@@ -76,13 +76,13 @@ class KpiAttachmentController extends Controller
             'file' => [
                 'required',
                 'file',
-                'max:51200',
+                'max:10240',
                 'mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
             ],
         ], [
             'file.required' => 'Silakan pilih dokumen.',
             'file.file' => 'File yang diunggah tidak valid.',
-            'file.max' => 'Ukuran file maksimal 50 MB.',
+            'file.max' => 'Ukuran file maksimal 10 MB.',
             'file.mimes' => 'Format file tidak didukung.',
         ]);
 

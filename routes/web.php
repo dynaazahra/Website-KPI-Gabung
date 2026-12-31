@@ -1,10 +1,10 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BerkasBuktiController;
 use App\Http\Controllers\VerifikasiUnitController;
 use App\Http\Controllers\CriterionSubmissionController;
 use App\Http\Controllers\PenilaianLevelController;
@@ -15,6 +15,7 @@ use App\Http\Controllers\DashboardKpiController;
 use App\Http\Controllers\VerifikasiKpiController;
 use App\Http\Controllers\KpiAttachmentController;
 use App\Http\Controllers\KpiAssessmentController;
+use App\Http\Controllers\RiwayatPenilaianController;
 use App\Http\Controllers\SemesterRecapController;
 use App\Http\Controllers\UnitNotificationController;
 
@@ -35,11 +36,18 @@ use App\Models\AssessmentPeriod;
 Route::get('/', fn () => view('Auth.login'))->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:login')
     ->name('login.process');
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// Berkas bukti hanya untuk pengguna yang sudah login.
+Route::get('/storage/{path}', BerkasBuktiController::class)
+    ->where('path', '.*')
+    ->middleware('auth')
+    ->name('berkas.bukti');
 
 
 /*
@@ -748,85 +756,15 @@ Route::middleware(['auth', 'role:unit'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | RIWAYAT KPI - DATA DUMMY
+    | RIWAYAT KPI DAN ML
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/riwayatKpi', function (Request $request) {
+    Route::get('/riwayatKpi', [RiwayatPenilaianController::class, 'kpi'])
+        ->name('riwayatKpi');
 
-        $namaUnit = auth()->user()->unit?->nama_unit ?? 'Unit';
-
-        $filterBulan = $request->query('bulan', 'Semua');
-        $filterTahun = $request->query('tahun', '2026');
-
-        $semuaDokumen = [
-            (object) [
-                'id' => 1,
-                'nama_file' => 'Laporan KPI SCM Juni 2026.xlsx',
-                'ukuran' => '2.4 MB',
-                'tanggal_unggah' => '28 Jun 2026, 14.32',
-                'bulan' => 'Juni',
-                'tahun' => '2026',
-                'periode' => 'Juni 2026',
-                'tipe' => 'excel',
-                'status' => 'Disetujui',
-            ],
-            (object) [
-                'id' => 2,
-                'nama_file' => 'Laporan KPI SCM Mei 2026.xlsx',
-                'ukuran' => '2.1 MB',
-                'tanggal_unggah' => '30 Mei 2026, 09.18',
-                'bulan' => 'Mei',
-                'tahun' => '2026',
-                'periode' => 'Mei 2026',
-                'tipe' => 'excel',
-                'status' => 'Revisi',
-            ],
-            (object) [
-                'id' => 3,
-                'nama_file' => 'Realisasi KPI Logistik April 2026.pdf',
-                'ukuran' => '1.8 MB',
-                'tanggal_unggah' => '29 Apr 2026, 16.45',
-                'bulan' => 'April',
-                'tahun' => '2026',
-                'periode' => 'April 2026',
-                'tipe' => 'pdf',
-                'status' => 'Disetujui',
-            ],
-            (object) [
-                'id' => 4,
-                'nama_file' => 'Laporan KPI SCM Maret 2026.xlsx',
-                'ukuran' => '2.2 MB',
-                'tanggal_unggah' => '27 Mar 2026, 11.06',
-                'bulan' => 'Maret',
-                'tahun' => '2026',
-                'periode' => 'Maret 2026',
-                'tipe' => 'excel',
-                'status' => 'Menunggu Review',
-            ],
-        ];
-
-        $dokumen = collect($semuaDokumen)->filter(
-            function ($doc) use ($filterBulan, $filterTahun) {
-
-                $matchBulan = (
-                    $filterBulan === 'Semua'
-                    || $doc->bulan === $filterBulan
-                );
-
-                return $matchBulan
-                    && $doc->tahun === $filterTahun;
-            }
-        );
-
-        return view('Unit.riwayatKpi', compact(
-            'namaUnit',
-            'dokumen',
-            'filterBulan',
-            'filterTahun'
-        ));
-
-    })->name('riwayatKpi');
+    Route::get('/riwayatMl', [RiwayatPenilaianController::class, 'ml'])
+        ->name('riwayatMl');
 
 
     /*

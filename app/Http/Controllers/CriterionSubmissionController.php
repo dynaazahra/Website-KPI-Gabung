@@ -91,12 +91,12 @@ class CriterionSubmissionController extends Controller
                 'required',
                 'file',
                 'mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
-                'max:51200',
+                'max:10240',
             ],
         ], [
             'file_bukti.required' => 'Silakan pilih dokumen bukti.',
             'file_bukti.mimes' => 'Format file harus PDF, Word, Excel, JPG, atau PNG.',
-            'file_bukti.max' => 'Ukuran file maksimal 50 MB.',
+            'file_bukti.max' => 'Ukuran file maksimal 10 MB.',
         ]);
 
         $submission = CriterionSubmission::where('unit_id', $unit->id)

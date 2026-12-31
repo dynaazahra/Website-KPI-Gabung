@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/app/*
+storage/framework/views/*
+tests
+*.txt
