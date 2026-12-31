@@ -18,7 +18,7 @@ class UnitNotificationController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('Unit.notifikasi.index', compact('notifications'));
+        return view('Unit.Notifikasi.index', compact('notifications'));
     }
 
     /**

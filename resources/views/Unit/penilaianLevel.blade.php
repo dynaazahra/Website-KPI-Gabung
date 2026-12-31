@@ -452,7 +452,7 @@
                                 </button>
 
                                 <p class="w-full text-xs text-gray-400">
-                                    Format PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG. Maksimal 50 MB.
+                                    Format PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG. Maksimal 10 MB.
                                 </p>
 
                             </form>
@@ -598,7 +598,7 @@
             .pop()
             .toLowerCase();
 
-        const maxSize = 50 * 1024 * 1024;
+        const maxSize = 10 * 1024 * 1024;
 
         if (!allowedExtensions.includes(extension)) {
             alert('Format file tidak didukung.');
@@ -607,7 +607,7 @@
         }
 
         if (file.size > maxSize) {
-            alert('Ukuran file maksimal 50 MB.');
+            alert('Ukuran file maksimal 10 MB.');
             input.value = '';
             return;
         }

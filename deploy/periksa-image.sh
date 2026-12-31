@@ -18,3 +18,8 @@ echo "LULUS: /up"
 for _ in $(seq 60); do docker exec $J-db healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1 && break; sleep 1; done
 docker run --rm "${BATAS[@]}" "$I" php artisan migrate --force || { echo "GAGAL: migrasi database dari kosong"; exit 1; }
 echo "LULUS: migrasi database dari kosong"
+AWAL=$(docker run --rm "${BATAS[@]}" "$I" php artisan db:seed --class=DataAwalSeeder --force) || { echo "$AWAL" | tail -20; echo "GAGAL: data awal"; exit 1; }
+echo "LULUS: data awal ($(grep -c 'AKUN ' <<<"$AWAL") akun)"
+docker run --rm "${BATAS[@]}" "$I" php artisan db:seed --class=DataAwalSeeder --force | grep -q 'sudah ada' || { echo "GAGAL: data awal tidak aman diulang"; exit 1; }
+docker exec -i $J-app sh -c 'cat > /tmp/uji-asap.php' < "$(dirname "$0")/uji-asap.php"
+docker exec -i $J-app php /tmp/uji-asap.php http://127.0.0.1:8080 <<<"$AWAL" || { docker logs --tail 30 $J-app 2>&1 | grep ERROR | cut -c1-500; exit 1; }

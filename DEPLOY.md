@@ -31,11 +31,19 @@ Cek di komputer sendiri (perlu Docker):
 docker build -t kpi . && bash deploy/periksa-image.sh kpi
 ```
 
-## Harus diperbaiki sebelum deploy pertama
-- [ ] Migrasi `2026_12_17_032945` memakai kolom `assessment_period_id` yang tidak pernah dibuat di `kpi_assessments_unit`. Pemeriksaan image akan merah sampai ini diperbaiki.
-- [ ] Kata sandi bawaan di `AdminUserSeeder` dan `UnitUserSeeder`.
-- [ ] Bukti dibuka lewat `asset('storage/...')`, sehingga siapa pun yang punya tautannya bisa membukanya tanpa login. Tautan `public/storage` sengaja tidak dibuat di image; ganti dengan route yang memeriksa login dan unit.
-- [ ] Batasi percobaan login, misalnya `throttle:5,1`.
+## Akun dan data awal
+Database kosong diisi PO sekali saja, lewat `php artisan db:seed --class=DataAwalSeeder --force`. Kata sandi dibuat acak dan
+hanya ditampilkan sekali; tidak ada kata sandi bawaan di kode. Di komputer sendiri, jalankan perintah yang sama tanpa `--force`.
+
+- Berkas bukti dibuka lewat `/storage/...` setelah login, dan Unit hanya bisa membuka miliknya. **Jangan** jalankan `php artisan storage:link`.
+- Login salah dibatasi 5 kali per menit untuk tiap akun.
+- Server memakai Linux: huruf besar dan kecil pada nama view harus sama persis dengan nama foldernya.
+
+## Belum selesai
+- [ ] `Unit.submissions.index` dipakai `/Unit/submissions`, tetapi berkas view-nya tidak ada.
+- [ ] Periode hanya sampai Triwulan IV 2026. Triwulan I 2027 perlu ditambahkan.
+- [ ] Belum ada halaman untuk mengganti kata sandi.
+- [ ] `/riwayatKpi/{id}` dan `/detailKpi` masih memakai data contoh.
 
 Catatan: halaman memakai Tailwind, font, dan ikon dari CDN, jadi komputer pengguna perlu internet.
 `resources/js/echo.js` memakai paket yang tidak ada di `package.json`; Vite belum dipakai halaman mana pun.

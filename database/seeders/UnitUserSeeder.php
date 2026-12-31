@@ -29,8 +29,12 @@ class UnitUserSeeder extends Seeder
                     ->where('role', 'unit')
                     ->first();
 
+                $passwordBaru = null;
+
                 if (!$user) {
                     $user = new User();
+                    $passwordBaru = Str::password(12, symbols: false);
+                    $user->password = Hash::make($passwordBaru);
                 }
 
                 $emailDipakai = User::where('email', $email)
@@ -45,12 +49,12 @@ class UnitUserSeeder extends Seeder
 
                 $user->name = 'Unit ' . $namaUnit;
                 $user->email = $email;
-                $user->password = Hash::make('Unit12345!');
                 $user->role = 'unit';
                 $user->unit_id = $unit->id;
                 $user->save();
 
-                $this->command->info("Berhasil: {$namaUnit} - {$email}");
+                // Password acak, hanya ditampilkan sekali saat akun dibuat.
+                $this->command->info("AKUN {$email} " . ($passwordBaru ?? '(password tidak diubah)'));
             }
         });
 

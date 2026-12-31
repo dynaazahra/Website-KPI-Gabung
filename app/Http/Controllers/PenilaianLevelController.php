@@ -386,14 +386,14 @@ class PenilaianLevelController extends Controller
                 'required',
                 'file',
                 'mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png',
-                'max:51200',
+                'max:10240',
             ],
             'periode' => ['required', 'exists:assessment_periods,id'],
         ], [
             'file_bukti.required' => 'Silakan pilih file bukti terlebih dahulu.',
             'file_bukti.file' => 'File yang diunggah tidak valid.',
             'file_bukti.mimes' => 'Format file harus PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, atau PNG.',
-            'file_bukti.max' => 'Ukuran file maksimal 50 MB.',
+            'file_bukti.max' => 'Ukuran file maksimal 10 MB.',
         ]);
 
         $criterion = Criterion::where('id', $kriteria)
